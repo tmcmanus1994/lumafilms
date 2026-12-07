@@ -33,8 +33,14 @@ export function brochureToken(projectId: string): string {
   return `${strip(projectId)}.${sign(projectId)}`;
 }
 
-export function brochureUrl(projectId: string): string {
-  return `${site.url}/brochure/${brochureToken(projectId)}`;
+/**
+ * `base` is the origin the link should open on. Production always uses the
+ * canonical domain; a preview must pass its own origin, because site.url is the
+ * production domain on every deployment — a preview link built from it opens
+ * production, where the brochure route may not exist yet.
+ */
+export function brochureUrl(projectId: string, base: string = site.url): string {
+  return `${base.replace(/\/$/, "")}/brochure/${brochureToken(projectId)}`;
 }
 
 /** Returns the dashless project ID, or null for anything that doesn't verify. */

@@ -149,6 +149,12 @@ export async function POST(req: Request) {
 
   const sendNotice = sendMail({ to: notifyEmail(), ...notice });
 
+  // Production links go to the canonical domain. Anywhere else, the link opens
+  // on the deployment the form was submitted from, so a preview test reaches a
+  // brochure page that actually exists on that preview.
+  const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host");
+  const linkBase = isProduction() || !host ? site.url : `https://${host}`;
+
   const sendCouple = (async () => {
     if (!project) return "skipped (no Notion project)";
     if (!dateOpen) {
@@ -159,7 +165,7 @@ export async function POST(req: Request) {
       {
         firstName,
         projectDate: formatProjectDate(eventDate),
-        brochureLink: brochureUrl(project.id),
+        brochureLink: brochureUrl(project.id, linkBase),
         schedulerLink: site.schedulerUrl,
       },
       { isProduction: isProduction() }

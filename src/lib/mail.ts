@@ -243,4 +243,17 @@ export function pickNotice(input: {
   return { subject, html, text: rows.map(([k, v]) => `${k}: ${v}`).join("\n") };
 }
 
-export const notifyEmail = () => process.env.NOTIFY_EMAIL || site.email;
+/**
+ * Where lead notices go. A malformed NOTIFY_EMAIL must never cost Travelle a
+ * notice: a value with surrounding quotes, a display name, or no address at
+ * all gave nodemailer "No recipients defined" and the notice silently failed.
+ * Anything that doesn't look like an address falls back to site.email.
+ */
+export function notifyEmail(): string {
+  const raw = (process.env.NOTIFY_EMAIL ?? "").trim().replace(/^["']|["']$/g, "").trim();
+  // Accept a bare address or "Name <address>"; pull out the address either way.
+  const addr = raw.match(/<([^>]+)>/)?.[1]?.trim() ?? raw;
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(addr)) return addr;
+  if (raw) console.warn("[mail] NOTIFY_EMAIL is not a usable address — sending notices to site.email instead");
+  return site.email;
+}
