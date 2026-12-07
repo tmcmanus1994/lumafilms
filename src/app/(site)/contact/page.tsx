@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import HeroVideo from "@/components/HeroVideo";
 import PageMeta from "@/components/PageMeta";
-import HoneyBookForm from "./HoneyBookForm";
+import InquiryForm from "./InquiryForm";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -53,7 +53,7 @@ export default function ContactPage() {
             starting at ${site.startingPrice.toLocaleString()} — along with your date&rsquo;s
             availability.
           </p>
-          <HoneyBookForm />
+          <InquiryForm />
           <p className="mt-7 text-[13px] leading-relaxed text-taupe">
             No spam, no pressure — just your availability and the brochure. I reply within one
             business day.

@@ -1,45 +1,53 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { track } from "@/lib/analytics";
 import { site } from "@/lib/site";
 
-const SUBMIT_KEY = "luma_form_submit_tracked";
-
 /**
- * HoneyBook scheduler embedded as an iframe (HoneyBook's supported method:
- * 100% width, 800px+ height). Fires `form_submit` once per session on mount,
- * since the HoneyBook contact form iframe hides its own submit event.
+ * The 20-minute intro call booking page (handoff 1.10).
+ *
+ * Was the HoneyBook scheduler; now whatever `site.schedulerUrl` points at.
+ * Google Calendar appointment pages do allow framing, so this embeds and falls
+ * back to a button when the iframe doesn't load — which also covers any future
+ * provider that sends X-Frame-Options.
+ *
+ * `form_submit` is no longer fired here. The site's own form fires it on a real
+ * submit (InquiryForm), so counting it again on this page would double it.
  */
 export default function SchedulerEmbed() {
-  const [loaded, setLoaded] = useState(false);
-
-  useEffect(() => {
-    try {
-      if (!sessionStorage.getItem(SUBMIT_KEY)) {
-        sessionStorage.setItem(SUBMIT_KEY, "1");
-        track("form_submit", { lead_source_page: document.referrer || "direct" });
-      }
-    } catch {
-      track("form_submit");
-    }
-  }, []);
+  const [state, setState] = useState<"loading" | "loaded" | "blocked">("loading");
 
   return (
     <div className="w-full">
-      <div className="relative w-full overflow-hidden border hairline bg-bone" style={{ minHeight: 820 }}>
-        {!loaded && (
-          <p className="absolute inset-x-0 top-24 text-center text-[13px] text-taupe">Loading the calendar…</p>
-        )}
-        <iframe
-          src={site.schedulerUrl}
-          title="Book a 20-minute call with Luma Films"
-          className="relative block h-[820px] w-full"
-          loading="lazy"
-          onLoad={() => setLoaded(true)}
-          allow="payment"
-        />
-      </div>
+      {state !== "blocked" ? (
+        <div className="relative w-full overflow-hidden border hairline bg-bone" style={{ minHeight: 820 }}>
+          {state === "loading" && (
+            <p className="absolute inset-x-0 top-24 text-center text-[13px] text-taupe">
+              Loading the calendar…
+            </p>
+          )}
+          <iframe
+            src={site.schedulerUrl}
+            title="Book a 20-minute call with Luma Films"
+            className="relative block h-[820px] w-full"
+            loading="lazy"
+            onLoad={() => setState("loaded")}
+            onError={() => setState("blocked")}
+          />
+        </div>
+      ) : (
+        <a
+          href={site.schedulerUrl}
+          target="_blank"
+          rel="noopener"
+          className="btn btn-fill block text-center"
+          onClick={() => track("outbound_click", { link_url: site.schedulerUrl })}
+        >
+          Book a 20-Minute Call →
+        </a>
+      )}
+
       <p className="mt-4 text-[13px] leading-relaxed text-taupe">
         Calendar not showing?{" "}
         <a

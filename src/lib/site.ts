@@ -2,12 +2,18 @@ export const site = {
   name: "Luma Films",
   legalName: "Luma Films",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://lumaweddingfilms.co",
-  email: "trav.mcmanus@gmail.com",
+  email: "lumaweddingvideos@gmail.com",
   instagram: "https://www.instagram.com/lumafilms_ar/",
   instagramHandle: "@lumafilms_ar",
   /** Google Business Profile review link — feeds the map-pack ranking flywheel. */
   reviewUrl: "https://g.page/r/CTMJYEBNZYSTEBM/review",
-  /** HoneyBook scheduler for the 20-minute intro call. Embedded on /contact/thanks and linked from every email. */
+  /**
+   * Scheduler for the 20-minute intro call. Embedded on /contact/thanks and
+   * linked from the brochure and every email.
+   * TODO (handoff 1.10 / 2.4): replace with the Google Calendar booking link
+   * once Travelle creates it. Left on HoneyBook until then so the button on
+   * /contact/thanks keeps working through the parallel run.
+   */
   schedulerUrl: "https://lumafilms.hbportal.co/schedule/6a66d0c4a9476f107b06f8b7",
   /** Muted looping hero background film (Vimeo). */
   heroVideo: "https://vimeo.com/855240627",
