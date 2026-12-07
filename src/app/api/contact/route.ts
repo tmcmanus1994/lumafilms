@@ -194,8 +194,10 @@ export async function POST(req: Request) {
   }
 
   // 10. The lead is only truly lost if Notion failed AND Travelle wasn't told.
+  // This message is read by a couple, so it stays in Travelle's voice — the
+  // diagnostic detail is in the log above, not on her screen.
   if (!project && noticeResult.status === "rejected") {
-    return NextResponse.json({ error: "Could not record your inquiry" }, { status: 502 });
+    return NextResponse.json({ error: "Something went wrong on my end" }, { status: 502 });
   }
 
   return NextResponse.json({ ok: true, dateOpen });

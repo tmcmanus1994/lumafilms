@@ -156,7 +156,9 @@ export default function InquiryForm() {
 
         {status === "error" && (
           <p role="alert" className="text-[14px] leading-relaxed text-espresso">
-            {error || "Something went wrong."} Please email me directly at{" "}
+            {/* The server's message may or may not end in punctuation, so add it
+                here rather than running two sentences together. */}
+            {(error || "Something went wrong").replace(/[.!?]?$/, ".")} Please email me directly at{" "}
             <a href={`mailto:${site.email}`} className="underline underline-offset-2">
               {site.email}
             </a>{" "}
