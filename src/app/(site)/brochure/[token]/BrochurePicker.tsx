@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { track } from "@/lib/analytics";
 import { addonAvailable, addonDisplayName, packageKey } from "@/lib/notion-config";
 import { PACKAGE_COPY, addonImage } from "./copy";
@@ -50,6 +50,22 @@ export default function BrochurePicker({ token, packages, addons, schedulerUrl, 
   const [saved, setSaved] = useState<Saved | null>(initialPick ?? null);
   // Whether a pick exists in Notion yet — a later save is a change.
   const isChange = saved !== null;
+
+  // After a save the page stays where it is — no jump to the top (Travelle,
+  // 2026-12-08). The picker collapsing can leave the confirmation's top tucked
+  // under the site header on a phone; only then nudge it just into view.
+  const doneRef = useRef<HTMLDivElement>(null);
+  const justSaved = useRef(false);
+  useEffect(() => {
+    if (status !== "done" || !justSaved.current || !doneRef.current) return;
+    justSaved.current = false;
+    const { top } = doneRef.current.getBoundingClientRect();
+    const headerH = document.querySelector("header.sticky")?.getBoundingClientRect().height ?? 0;
+    if (top < headerH || top > window.innerHeight) {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollBy({ top: top - headerH - 16, behavior: reduce ? "auto" : "smooth" });
+    }
+  }, [status]);
 
   const selectedPackage = packages.find((p) => p.id === packageId);
 
@@ -104,8 +120,8 @@ export default function BrochurePicker({ token, packages, addons, schedulerUrl, 
         is_change: isChange,
       });
       setSaved({ packageName: data.packageName, addonNames: data.addonNames ?? [], total: data.total });
+      justSaved.current = true;
       setStatus("done");
-      window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err) {
       setStatus("error");
       setError((err as Error).message.replace(/[.!?]?$/, "."));
@@ -114,7 +130,7 @@ export default function BrochurePicker({ token, packages, addons, schedulerUrl, 
 
   if (status === "done" && saved) {
     return (
-      <div className="reveal-in border-t hairline pt-10 text-center">
+      <div ref={doneRef} className="reveal-in border-t hairline pt-10 text-center">
         <p className="eyebrow mb-3">Your Selection</p>
         <h2 className="display mb-3 text-[34px] md:text-[46px]">{saved.packageName}</h2>
         {saved.addonNames.length > 0 && (
