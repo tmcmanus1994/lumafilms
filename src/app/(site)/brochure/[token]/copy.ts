@@ -139,7 +139,7 @@ export const ADDON_IMAGES: { match: RegExp; src: string; alt: string }[] = [
 
 export const addonImage = (name: string) => ADDON_IMAGES.find((img) => img.match.test(name));
 
-/** Draft wording, pending Travelle's approval (handoff 1.7 / 2.5). */
+/** Shown after a couple picks (approved by Travelle, 2026-12-08). */
 export const CONFIRMATION =
   "Got it. I'll review your pick and send your contract, usually the same day. Nothing is charged today.";
 

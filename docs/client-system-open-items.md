@@ -9,56 +9,20 @@ to invent wording, so that is what this is.
 
 ---
 
-## 1. Copy that is no longer true (handoff 1.11)
+## 1. Copy that is no longer true (handoff 1.11) — DONE 2026-12-08
 
-The brochure is now **instant**, not "within one business day". Four places say
-otherwise. Current wording, verbatim:
-
-| Where | Current wording |
-|---|---|
-| `src/app/(site)/contact/page.tsx:10` (meta description) | "…plus your date's availability **within one business day**." |
-| `src/app/(site)/contact/page.tsx:18` (step 01) | "**Within one business day** you'll have the full brochure — films, packages, pricing — and whether your date is open." |
-| `src/app/(site)/contact/page.tsx:58` (note under the form) | "No spam, no pressure — just your availability and the brochure. **I reply within one business day**." |
-| `src/app/(site)/contact/page.tsx:81` (reassurance strip) | "Packages from $2,400 · One Wedding Per Date · **Reply Within One Business Day**" |
-
-Send me the wording you want and I'll drop it in. If it helps, the thing that
-is now true is roughly: the brochure arrives in seconds, and *you* reply
-personally within one business day — so the two claims can both survive if you
-want them to, they just need separating.
-
-**Delivery promise**, also 1.11. The brochure's last line currently reads:
-
-> Your sneak peek within 48 hours. Your full film by a guaranteed date, in writing.
-
-The contract now says typically 6–10 weeks and no later than 16. The handoff's
-suggestion was:
-
-> Your full film by a guaranteed **latest** date, in writing.
-
-That line appears in `src/app/(site)/brochure/[token]/page.tsx` (bottom of the
-page) and is marked with a comment. It is unchanged pending your call.
+Approved and changed: the four "within one business day" spots on `/contact`
+now say the brochure arrives in seconds and Travelle replies personally within
+one business day; the delivery line on the brochure and `/packages` now says
+"by a guaranteed latest date".
 
 ---
 
-## 2. Prices and names that disagree (handoff 2.6)
+## 2. Prices and names (handoff 2.6) — SETTLED
 
-| Item | Website says | HoneyBook brochure says |
-|---|---|---|
-| Every Speech & Moment | **$450** (`packages/page.tsx:73`) | **$500** |
-| Second shooter | Second Shooter | Additional Shooter |
-| Rehearsal dinner | Rehearsal Dinner Film | Rehearsal Dinner Video |
-| Engagement | Engagement Film Session | Engagement Video Session |
-
-Pick one set. **The Notion Packages list is now the source of truth for prices**
-— the brochure page reads them live, so a change in Notion appears without a
-deploy. The marketing copy on `/packages` is still hard-coded, so once you've
-decided I'll align it to match Notion.
-
-One thing worth knowing: `src/lib/notion-config.ts` maps which add-ons each
-package already includes, and it matches **both** naming sets, so the brochure
-hides the right add-ons whichever you choose. An add-on whose name matches
-nothing stays visible on purpose — a rename in Notion can never silently hide
-something a couple could have bought.
+Notion and the website agree: Every Speech & Moment $450, Second Shooter,
+Rehearsal Dinner Film, Engagement Film Session. Notion is the source of truth
+for prices on the brochure.
 
 ---
 
@@ -69,8 +33,7 @@ something a couple could have bought.
   production sends a plain reply with no brochure link — so an unapproved email
   can never reach a couple. Previews always send the brochure version so it can
   be tested.
-- **The confirmation a couple sees after picking.** Current draft, in
-  `brochure/[token]/page.tsx`:
+- **The confirmation a couple sees after picking** — approved 2026-12-08:
   > "Got it. I'll review your pick and send your contract, usually the same day. Nothing is charged today."
 
 ---

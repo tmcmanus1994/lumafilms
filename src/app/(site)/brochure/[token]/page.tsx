@@ -177,9 +177,8 @@ export default async function BrochurePage({ params }: Props) {
       <section className="px-5 py-10 md:px-16">
         <div className="mx-auto max-w-[1040px] text-[14px] leading-relaxed text-taupe">
           <p className="mb-2">{TRAVEL_DISCLAIMER}</p>
-          {/* Flagged in handoff 1.11: the contract now says typically 6–10 weeks,
-              no later than 16. Suggested rewording awaiting Travelle's approval. */}
-          <p>Your sneak peek within 48 hours. Your full film by a guaranteed date, in writing.</p>
+          {/* Matches the contract: typically 6–10 weeks, no later than 16 (approved 2026-12-08). */}
+          <p>Your sneak peek within 48 hours. Your full film by a guaranteed latest date, in writing.</p>
         </div>
       </section>
     </>

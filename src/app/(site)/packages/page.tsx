@@ -226,7 +226,7 @@ export default function PackagesPage() {
             your wedding.
           </p>
           <p className="display text-[19px] font-normal leading-normal md:text-2xl">
-            Your sneak peek within 48 hours. Your full film by a guaranteed date, in writing.
+            Your sneak peek within 48 hours. Your full film by a guaranteed latest date, in writing.
           </p>
         </div>
       </section>
