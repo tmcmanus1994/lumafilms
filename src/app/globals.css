@@ -203,17 +203,14 @@
     }
   }
 
-  /* HoneyBook embed: align the widget with the page copy instead of centering */
-  [class*="hb-p-"] {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    text-align: left;
-  }
-  [class*="hb-p-"] iframe,
-  [class*="hb-p-"] div {
-    margin-left: 0 !important;
-    margin-right: auto !important;
-    max-width: 100% !important;
-  }
+}
+
+/* Brochure: add-ons and the confirmation fade up as they appear. */
+@keyframes luma-reveal {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.reveal-in { animation: luma-reveal 0.45s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .reveal-in { animation: none; }
 }

@@ -9,6 +9,7 @@ export default function PageMeta(ctx: PageContext) {
   useEffect(() => {
     window.__lumaPage = ctx;
     if (ctx.page_type === "portal") track("portal_view");
+    if (ctx.page_type === "brochure") track("brochure_view");
     return () => {
       window.__lumaPage = undefined;
     };

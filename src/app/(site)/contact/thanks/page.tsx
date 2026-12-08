@@ -4,10 +4,9 @@ import SchedulerEmbed from "./SchedulerEmbed";
 import { site } from "@/lib/site";
 
 /**
- * Post-inquiry page. The HoneyBook contact form redirects here after submit
- * (set in HoneyBook: contact form → Settings → "Send people to this URL after
- * the confirmation page"). The scheduler is on the page so a couple can book
- * the intro call before they leave the site.
+ * Post-inquiry page. The site's inquiry form sends couples here after a
+ * successful submit. The Google Calendar scheduler is on the page so a couple
+ * can book the intro call before they leave the site.
  */
 export const metadata: Metadata = {
   title: "Got Your Inquiry — Grab a Time to Talk",

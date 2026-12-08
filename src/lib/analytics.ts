@@ -13,7 +13,9 @@ export type LumaEvent =
   | "video_play" // Vimeo facade clicked. params: video_title, video_venue
   | "scroll_depth" // params: percent (25 | 50 | 75 | 90)
   | "outbound_click" // params: link_url
-  | "portal_view"; // private gallery opened (excluded from SEO reporting)
+  | "portal_view" // private gallery opened (excluded from SEO reporting)
+  | "brochure_view" // a couple opened her personal brochure link
+  | "brochure_pick"; // package chosen. params: package, addon_count, total
 
 export type PageContext = {
   page_type:
@@ -27,6 +29,7 @@ export type PageContext = {
     | "about"
     | "contact"
     | "contact_thanks"
+    | "brochure"
     | "portal";
   content_city?: string;
   content_venue?: string;

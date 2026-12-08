@@ -9,10 +9,14 @@
     "lint": "next lint",
     "migrate": "node scripts/migrate-csv.mjs",
     "seo:pull": "node seo-agent/pull.mjs",
-    "seo:digest": "node seo-agent/digest.mjs"
+    "seo:digest": "node seo-agent/digest.mjs",
+    "verify:notion": "node scripts/verify-notion.mjs",
+    "test:lead": "node scripts/test-lead.mjs"
   },
   "dependencies": {
+    "@types/nodemailer": "^8.0.2",
     "next": "^15.4.2",
+    "nodemailer": "^10.6.4",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },

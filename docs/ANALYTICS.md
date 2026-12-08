@@ -17,7 +17,7 @@ helper. All events automatically carry the current page context:
 
 | Param | Values |
 |---|---|
-| `page_type` | `home`, `films_index`, `film`, `venues_index`, `venue`, `city`, `packages`, `about`, `contact`, `portal` |
+| `page_type` | `home`, `films_index`, `film`, `venues_index`, `venue`, `city`, `packages`, `about`, `contact`, `contact_thanks`, `brochure`, `portal` |
 | `content_city` | city slug (e.g. `conway`) when the page is tied to a location |
 | `content_venue` | venue slug (e.g. `the-venue-at-oakdale`) when tied to a venue |
 | `content_slug` | film/wedding slug on film + portal pages |
@@ -35,6 +35,8 @@ Events:
 | `scroll_depth` | 25 / 50 / 75 / 90 % of a page | `percent` |
 | `outbound_click` | any external link | `link_url` |
 | `portal_view` | private gallery opened | — |
+| `brochure_view` | a couple opened her personal brochure link | — |
+| `brochure_pick` | package chosen on the brochure | `package`, `addon_count`, `total` |
 
 **GA4 setup note:** register `page_type`, `content_city`, `content_venue`,
 `cta_location`, and `percent` as custom dimensions in the GA4 property so they
@@ -67,6 +69,15 @@ page watch films before converting" with a single GA4 Data API query.
    standard fields (HoneyBook/Zapier constraint from rebuild plan §11).
 
 ## Portal exclusion
+
+`brochure_view` / `brochure_pick` and any event with `page_type=brochure` are
+private-link traffic, not search traffic: exclude them from SEO reporting the
+same way as the portal.
+
+`form_submit` fires once, from the site's own form on a real submit. It used to
+fire on `/contact/thanks` mount as a stand-in for the HoneyBook iframe, which
+could not be observed; that call is gone, so the number is now a true count of
+submissions rather than of thank-you page views.
 
 `portal_view` and any event with `page_type=portal` must be excluded from SEO
 reporting — private galleries are noindex and their traffic says nothing about

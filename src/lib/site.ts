@@ -2,13 +2,21 @@ export const site = {
   name: "Luma Films",
   legalName: "Luma Films",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://lumaweddingfilms.co",
-  email: "trav.mcmanus@gmail.com",
+  email: "lumaweddingvideos@gmail.com",
   instagram: "https://www.instagram.com/lumafilms_ar/",
   instagramHandle: "@lumafilms_ar",
   /** Google Business Profile review link — feeds the map-pack ranking flywheel. */
   reviewUrl: "https://g.page/r/CTMJYEBNZYSTEBM/review",
-  /** HoneyBook scheduler for the 20-minute intro call. Embedded on /contact/thanks and linked from every email. */
-  schedulerUrl: "https://lumafilms.hbportal.co/schedule/6a66d0c4a9476f107b06f8b7",
+  /**
+   * Google Calendar appointment schedule for the 20-minute intro call
+   * (handoff 1.10 / 2.4). `schedulerUrl` is the full booking page — linked from
+   * the brochure and every email. `schedulerEmbedUrl` is the same page in
+   * Google's embed mode (?gv=true), framed on /contact/thanks.
+   */
+  schedulerUrl:
+    "https://calendar.google.com/calendar/appointments/schedules/AcZssZ2YNrMcNYEqJdOJi5QzB-ZrDHAD2CIDIK7ghoQzLQJXQlHHskBjaIAX7L-ZHEIAfN-u4G7U7vuo",
+  schedulerEmbedUrl:
+    "https://calendar.google.com/calendar/appointments/schedules/AcZssZ2YNrMcNYEqJdOJi5QzB-ZrDHAD2CIDIK7ghoQzLQJXQlHHskBjaIAX7L-ZHEIAfN-u4G7U7vuo?gv=true",
   /** Muted looping hero background film (Vimeo). */
   heroVideo: "https://vimeo.com/855240627",
   /** Self-hosted LCP poster behind the hero video. Swap the file to change it. */

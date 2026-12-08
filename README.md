@@ -61,3 +61,42 @@ Search the repo for `PLACEHOLDER` to find everything outstanding.
 - [ ] Test all 45 portal redirects
 - [ ] Wire `LEAD_WEBHOOK_URL` to HoneyBook/Zapier; confirm brochure automation fires
 - [ ] Google Business Profile audit (service areas ↔ location pages)
+
+## Client system (inquiry form + brochure)
+
+The site owns lead intake. `/contact` posts to `/api/contact`, which writes the
+Client and Project into the Notion workspace "Client System" and emails the
+couple a personal brochure link within seconds. Her link opens
+`/brochure/[token]`, she picks one package plus any add-ons, and
+`/api/brochure` writes the pick back to her Project.
+
+The site never sends a contract or an invoice, and never changes a project's
+stage — that happens outside this repo. Full spec:
+`docs/client-system-handoff.md`.
+
+### Environment variables
+
+Server-only; none of these are `NEXT_PUBLIC_`. See `.env.example`.
+
+| Name | Purpose |
+|---|---|
+| `NOTION_TOKEN` | Notion internal integration secret with access to the Client System page |
+| `GMAIL_USER` | `lumaweddingvideos@gmail.com` |
+| `GMAIL_APP_PASSWORD` | 16-character Google app password for that account |
+| `BROCHURE_SECRET` | Signs brochure links. Changing it invalidates links already sent |
+| `NOTIFY_EMAIL` | Where "new inquiry" and "package picked" notices go |
+| `LEAD_WEBHOOK_URL` | Optional second destination for leads |
+
+### Checks
+
+```bash
+npm run verify:notion      # NOTION_TOKEN=... — confirms every property and option name
+npm run test:lead -- https://<preview-url>   # posts one fake lead, prints the response
+```
+
+`verify:notion` is the first thing to run if a lead write starts failing: it
+names whichever property or select option in `src/lib/notion-config.ts` has
+drifted from the workspace.
+
+Nothing the site creates outside production is mistakable for a real lead —
+Projects get `Origin` = `Test` and a title prefixed `TEST `.

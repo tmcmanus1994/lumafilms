@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import HeroVideo from "@/components/HeroVideo";
 import PageMeta from "@/components/PageMeta";
-import HoneyBookForm from "./HoneyBookForm";
+import InquiryForm from "./InquiryForm";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Check My Date — Arkansas Wedding Videographer Availability",
   description:
-    "See if your wedding date is open. Tell Luma Films the basics and get the full pricing brochure — packages from $2,400 — plus your date's availability within one business day.",
+    "See if your wedding date is open. Tell Luma Films the basics and the full pricing brochure — packages from $2,400 — arrives in seconds, with a personal reply within one business day.",
   alternates: { canonical: "/contact" },
 };
 
@@ -15,7 +15,7 @@ const steps = [
   {
     n: "01",
     title: "The brochure lands in your inbox",
-    copy: "Within one business day you'll have the full brochure — films, packages, pricing — and whether your date is open.",
+    copy: "Your brochure arrives in seconds — films, packages, pricing, and whether your date is open. I'll reply personally within one business day.",
   },
   {
     n: "02",
@@ -53,10 +53,10 @@ export default function ContactPage() {
             starting at ${site.startingPrice.toLocaleString()} — along with your date&rsquo;s
             availability.
           </p>
-          <HoneyBookForm />
+          <InquiryForm />
           <p className="mt-7 text-[13px] leading-relaxed text-taupe">
-            No spam, no pressure — just your availability and the brochure. I reply within one
-            business day.
+            No spam, no pressure. Your brochure arrives in seconds, and I&rsquo;ll reply personally
+            within one business day.
           </p>
         </div>
       </section>
@@ -79,7 +79,7 @@ export default function ContactPage() {
       {/* Reassurance strip */}
       <div className="eyebrow border-y hairline px-5 py-4 text-center text-[11px] leading-8 md:py-5 md:text-[13px]">
         Packages from ${site.startingPrice.toLocaleString()}&ensp;·&ensp;One Wedding Per
-        Date&ensp;·&ensp;Reply Within One Business Day
+        Date&ensp;·&ensp;Brochure in Seconds&ensp;·&ensp;Personal Reply Within One Business Day
       </div>
 
       {/* Say hi */}
