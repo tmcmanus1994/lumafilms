@@ -70,7 +70,7 @@ const packages: Pkg[] = [
 
 const addons = [
   { name: "Second Shooter", note: "a second set of eyes on everything", price: "$500" },
-  { name: "Every Speech & Moment", note: "toasts, first dance, traditions, all captured with clean audio", price: "$450" },
+  { name: "Every Speech & Moment", note: "a separate video of each toast, first dance and tradition, in addition to your film", price: "$450" },
   { name: "Full Ceremony", tag: "(Rosie only)", note: "every word, multi-camera", price: "$350" },
   { name: "Raw Footage", note: "every second we filmed, unedited", price: "$500" },
   { name: "Rehearsal Dinner Film", note: "the night before, the speeches, the nerves", price: "$750" },
