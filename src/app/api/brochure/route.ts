@@ -62,6 +62,27 @@ export async function POST(req: Request) {
   }
 
   const total = pkg.price + addons.reduce((sum, a) => sum + a.price, 0);
+  const addonNames = addons.map((a) => addonDisplayName(a.name));
+
+  // A couple can change their pick until the contract is signed. A change is
+  // flagged as one in the log and the notice, with what it replaced, so a
+  // contract already drafted from the old pick gets caught.
+  const bare = (id: string) => id.replace(/-/g, "");
+  const newIds = [pkg.id, ...addons.map((a) => a.id)].map(bare).sort();
+  const oldIds = project.packageIds.map(bare).sort();
+  const isChange = project.proposalCompleted && oldIds.length > 0;
+  if (isChange && newIds.join() === oldIds.join()) {
+    // Saved the same thing again: nothing to write, nothing to tell Travelle.
+    return NextResponse.json({ ok: true, packageName: pkg.name, addonNames, total });
+  }
+  const previous = isChange
+    ? oldIds
+        .map((id) => byId.get(id))
+        .filter((r): r is NonNullable<typeof r> => Boolean(r))
+        .sort((a, b) => (a.type === option.packageType ? -1 : b.type === option.packageType ? 1 : 0))
+        .map((r) => addonDisplayName(r.name))
+        .join(" + ")
+    : "";
 
   await saveProjectPick({
     projectId,
@@ -69,9 +90,9 @@ export async function POST(req: Request) {
     total,
   });
 
-  const addonNames = addons.map((a) => addonDisplayName(a.name));
+  const summary = `${pkg.name}${addonNames.length ? ` + ${addonNames.join(", ")}` : ""}, total $${total.toLocaleString()}`;
   await logActivity(
-    `Package picked: ${pkg.name}${addonNames.length ? ` + ${addonNames.join(", ")}` : ""}, total $${total.toLocaleString()}`,
+    isChange ? `Package changed: ${summary} (was ${previous || "unknown"})` : `Package picked: ${summary}`,
     projectId
   );
 
@@ -85,6 +106,7 @@ export async function POST(req: Request) {
         addonNames,
         total,
         notionUrl: project.url,
+        previous: isChange ? previous || "unknown" : undefined,
       }),
     });
   } catch (err) {

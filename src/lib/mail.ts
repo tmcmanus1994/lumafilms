@@ -225,6 +225,8 @@ export function pickNotice(input: {
   addonNames: string[];
   total: number;
   notionUrl?: string;
+  /** Set when this replaces an earlier pick: what they had before. */
+  previous?: string;
 }): { subject: string; html: string; text: string } {
   const rows: [string, string][] = [
     ["Names", input.names],
@@ -232,9 +234,11 @@ export function pickNotice(input: {
     ["Package", input.packageName],
     ["Add-ons", input.addonNames.length ? input.addonNames.join(", ") : "none"],
     ["Total", `$${input.total.toLocaleString()}`],
+    ...(input.previous ? ([["Replaces", input.previous]] as [string, string][]) : []),
     ["Notion project", input.notionUrl || "—"],
   ];
-  const subject = `Package picked: ${input.names} — ${input.packageName} ($${input.total.toLocaleString()})`;
+  const verb = input.previous ? "Package CHANGED" : "Package picked";
+  const subject = `${verb}: ${input.names} — ${input.packageName} ($${input.total.toLocaleString()})`;
   const html = wrapHtml(
     rows
       .map(([k, v]) => `<p style="margin:0 0 10px"><strong>${escapeHtml(k)}:</strong> ${escapeHtml(v)}</p>`)

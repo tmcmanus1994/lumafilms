@@ -51,14 +51,26 @@ export default async function BrochurePage({ params }: Props) {
     .sort((a, b) => a.price - b.price)
     .map(toRow);
 
-  // Already picked, or already signed: show her selection rather than the
-  // picker, so a second visit can't quietly overwrite a decision.
-  const locked = project.proposalCompleted || project.contractSigned;
-  const chosen = locked
+  // Once the contract is signed the selection is locked — changes go through
+  // Travelle. Before that, a couple who already picked sees their selection
+  // with a "Change my selection" button (Travelle, 2026-12-08).
+  const locked = project.contractSigned;
+  const hasPick = project.proposalCompleted || project.contractSigned;
+  const chosen = hasPick
     ? rows.filter((r) => project.packageIds.some((id) => id.replace(/-/g, "") === r.id.replace(/-/g, "")))
     : [];
   const chosenPackage = chosen.find((c) => c.type === option.packageType);
-  const chosenAddons = chosen.filter((c) => c.type === option.addonType);
+  const chosenAddons = chosen.filter((c) => c.type === option.addonType && !isPolicyLine(c.name));
+  const initialPick =
+    !locked && chosenPackage
+      ? {
+          packageId: chosenPackage.id,
+          addonIds: chosenAddons.map((a) => a.id),
+          packageName: chosenPackage.name,
+          addonNames: chosenAddons.map((a) => addonDisplayName(a.name)),
+          total: project.total ?? chosen.reduce((sum, c) => sum + c.price, 0),
+        }
+      : undefined;
 
   const dateLine = project.eventDate ? formatProjectDate(project.eventDate) : "";
   // The form saves "Still deciding" when no venue was given — not worth a headline.
@@ -133,9 +145,7 @@ export default async function BrochurePage({ params }: Props) {
                   <p className="display mb-8 text-[28px]">${project.total.toLocaleString()}</p>
                 )}
                 <p className="romantic mx-auto max-w-[520px] text-[20px] leading-normal md:text-[23px]">
-                  {project.contractSigned
-                    ? "Your contract is signed — everything is set. Reply to my email anytime."
-                    : CONFIRMATION}
+                  Your contract is signed — everything is set. Reply to my email anytime.
                 </p>
                 <p className="mt-6 text-[14px] leading-relaxed text-taupe">
                   Want to change something? Just reply to my email and I&rsquo;ll sort it.
@@ -148,6 +158,7 @@ export default async function BrochurePage({ params }: Props) {
                 addons={addons}
                 schedulerUrl={site.schedulerUrl}
                 confirmation={CONFIRMATION}
+                initialPick={initialPick}
               />
             )}
           </section>
@@ -177,12 +188,13 @@ export default async function BrochurePage({ params }: Props) {
 
 /** One reference film. Vertical films get a 9:16 frame, narrower on phones so
  *  the reel doesn't fill a whole screen. */
-function Film({ label, caption, vimeo, vertical }: (typeof REFERENCE_FILMS)[number]) {
+function Film({ label, caption, vimeo, vertical, poster }: (typeof REFERENCE_FILMS)[number]) {
   return (
     <figure className={vertical ? "mx-auto w-full max-w-[300px] md:max-w-none" : ""}>
       <VimeoFacade
         vimeoUrl={vimeo}
         title={label}
+        poster={poster}
         className={`w-full ${vertical ? "aspect-[9/16]" : "aspect-video"}`}
       />
       <figcaption className="mt-4">

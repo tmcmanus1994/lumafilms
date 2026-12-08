@@ -19,12 +19,16 @@ import { PACKAGE_COPY, addonImage } from "./copy";
 /** `included` is the row's "What is included" text from Notion. */
 export type Row = { id: string; name: string; price: number; included?: string };
 
+type Saved = { packageName: string; addonNames: string[]; total: number };
+
 type Props = {
   token: string;
   packages: Row[];
   addons: Row[];
   schedulerUrl: string;
   confirmation: string;
+  /** A pick already saved in Notion. The page opens on it, with a button to change it. */
+  initialPick?: Saved & { packageId: string; addonIds: string[] };
 };
 
 const money = (n: number) => `$${n.toLocaleString()}`;
@@ -36,12 +40,16 @@ const lift =
   "hover:-translate-y-1 hover:shadow-[0_18px_40px_-18px_rgba(28,25,23,0.35)] " +
   "motion-reduce:transition-none motion-reduce:hover:translate-y-0";
 
-export default function BrochurePicker({ token, packages, addons, schedulerUrl, confirmation }: Props) {
-  const [packageId, setPackageId] = useState<string>("");
-  const [addonIds, setAddonIds] = useState<string[]>([]);
-  const [status, setStatus] = useState<"idle" | "saving" | "done" | "error">("idle");
+export default function BrochurePicker({ token, packages, addons, schedulerUrl, confirmation, initialPick }: Props) {
+  // A couple coming back after picking starts on their saved selection; the
+  // picker underneath is pre-filled with it for when they hit "Change".
+  const [packageId, setPackageId] = useState<string>(initialPick?.packageId ?? "");
+  const [addonIds, setAddonIds] = useState<string[]>(initialPick?.addonIds ?? []);
+  const [status, setStatus] = useState<"idle" | "saving" | "done" | "error">(initialPick ? "done" : "idle");
   const [error, setError] = useState("");
-  const [saved, setSaved] = useState<{ packageName: string; addonNames: string[]; total: number } | null>(null);
+  const [saved, setSaved] = useState<Saved | null>(initialPick ?? null);
+  // Whether a pick exists in Notion yet — a later save is a change.
+  const isChange = saved !== null;
 
   const selectedPackage = packages.find((p) => p.id === packageId);
 
@@ -93,6 +101,7 @@ export default function BrochurePicker({ token, packages, addons, schedulerUrl, 
         package: data.packageName,
         addon_count: (data.addonNames ?? []).length,
         total: data.total,
+        is_change: isChange,
       });
       setSaved({ packageName: data.packageName, addonNames: data.addonNames ?? [], total: data.total });
       setStatus("done");
@@ -113,6 +122,17 @@ export default function BrochurePicker({ token, packages, addons, schedulerUrl, 
         )}
         <p className="display mb-8 text-[28px]">{money(saved.total)}</p>
         <p className="romantic mx-auto max-w-[520px] text-[20px] leading-normal md:text-[23px]">{confirmation}</p>
+        <button
+          type="button"
+          onClick={() => {
+            setStatus("idle");
+            setError("");
+          }}
+          className="btn mt-9 transition-transform duration-200 hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+        >
+          Change My Selection
+        </button>
+        <p className="mt-3 text-[13px] text-taupe">You can make changes until your contract is signed.</p>
       </div>
     );
   }
@@ -300,12 +320,27 @@ export default function BrochurePicker({ token, packages, addons, schedulerUrl, 
           disabled={!packageId || status === "saving"}
           className="btn btn-fill w-full transition-transform duration-200 enabled:hover:-translate-y-0.5 disabled:opacity-50 motion-reduce:transition-none motion-reduce:enabled:hover:translate-y-0"
         >
-          {status === "saving" ? "Saving…" : packageId ? "Confirm My Package" : "Select a package to continue"}
+          {status === "saving"
+            ? "Saving…"
+            : !packageId
+              ? "Select a package to continue"
+              : isChange
+                ? "Save My Changes"
+                : "Confirm My Package"}
         </button>
         {status === "error" && (
           <p role="alert" className="mt-3 text-[14px] leading-relaxed text-espresso">
             {error} Please reply to my email and I&rsquo;ll sort it out.
           </p>
+        )}
+        {isChange && status !== "saving" && (
+          <button
+            type="button"
+            onClick={() => setStatus("done")}
+            className="mt-3 block w-full text-center text-[13px] text-taupe underline underline-offset-2 transition-colors hover:text-ink"
+          >
+            Never mind — keep my current selection
+          </button>
         )}
         <p className="mt-4 text-center text-[13px] text-taupe">
           Rather talk it through first?{" "}

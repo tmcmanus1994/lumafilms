@@ -78,11 +78,16 @@ export const INCLUDED_IN_EVERY_PACKAGE = [
 /**
  * Reference films a couple can watch before choosing.
  *
- * `vertical` sets a 9:16 frame. The teaser is assumed vertical because it's a
- * social reel — its shape couldn't be checked when this was written. If it
- * turns out to be widescreen, flip `vertical` to false and nothing else changes.
+ * `vertical` sets a 9:16 frame (the teaser is a vertical social reel).
+ * `poster` is a local thumbnail; without one the Vimeo thumbnail is used.
  */
-export const REFERENCE_FILMS = [
+export const REFERENCE_FILMS: {
+  label: string;
+  caption: string;
+  vimeo: string;
+  vertical: boolean;
+  poster?: string;
+}[] = [
   {
     label: "The Highlight Film",
     caption: "What your cinematic film feels like — the story of the day, start to finish.",
@@ -100,6 +105,7 @@ export const REFERENCE_FILMS = [
     caption: "Made for social, in every package — yours within two days.",
     vimeo: "https://vimeo.com/872868062",
     vertical: true,
+    poster: "/images/brochure/teaser-thumb.jpg",
   },
 ];
 
