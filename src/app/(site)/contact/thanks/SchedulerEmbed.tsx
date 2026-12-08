@@ -7,10 +7,9 @@ import { site } from "@/lib/site";
 /**
  * The 20-minute intro call booking page (handoff 1.10).
  *
- * Was the HoneyBook scheduler; now whatever `site.schedulerUrl` points at.
- * Google Calendar appointment pages do allow framing, so this embeds and falls
- * back to a button when the iframe doesn't load — which also covers any future
- * provider that sends X-Frame-Options.
+ * Google Calendar appointment schedule, framed in Google's embed mode
+ * (`site.schedulerEmbedUrl`). Falls back to a button to the full booking page
+ * (`site.schedulerUrl`) when the iframe doesn't load.
  *
  * `form_submit` is no longer fired here. The site's own form fires it on a real
  * submit (InquiryForm), so counting it again on this page would double it.
@@ -28,7 +27,7 @@ export default function SchedulerEmbed() {
             </p>
           )}
           <iframe
-            src={site.schedulerUrl}
+            src={site.schedulerEmbedUrl}
             title="Book a 20-minute call with Luma Films"
             className="relative block h-[820px] w-full"
             loading="lazy"

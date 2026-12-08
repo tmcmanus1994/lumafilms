@@ -43,9 +43,8 @@ for prices on the brochure.
 - [ ] Notion integration "Luma site" + add it to the Client System page → `NOTION_TOKEN` in Vercel
 - [ ] Google app password for lumaweddingvideos@gmail.com → `GMAIL_USER`, `GMAIL_APP_PASSWORD`
 - [ ] `BROCHURE_SECRET` (any long random string) and `NOTIFY_EMAIL`
-- [ ] The Google Calendar 20-minute booking link. `site.schedulerUrl` is still
-      pointing at HoneyBook, marked with a TODO, so the button keeps working
-      until you send the replacement.
+- [x] The Google Calendar 20-minute booking link — in `site.schedulerUrl`
+      (full page) and `site.schedulerEmbedUrl` (thanks-page embed), 2026-12-08.
 
 Once `NOTION_TOKEN` is set, run this first:
 
