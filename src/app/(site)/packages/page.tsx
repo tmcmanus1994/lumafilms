@@ -91,7 +91,7 @@ const faqs = [
   {
     question: "When will we get our film?",
     answer:
-      "Your Instagram reel lands within 48 hours. Your full film arrives by a guaranteed delivery date written into your contract.",
+      "Your Instagram reel lands within 48 hours. Your full film typically arrives in 6 to 10 weeks, and no later than 16.",
   },
   {
     question: "What if our venue is far away?",
@@ -226,7 +226,7 @@ export default function PackagesPage() {
             your wedding.
           </p>
           <p className="display text-[19px] font-normal leading-normal md:text-2xl">
-            Your sneak peek within 48 hours. Your full film by a guaranteed latest date, in writing.
+            Your sneak peek within 48 hours. Your full film typically in 6 to 10 weeks, and no later than 16.
           </p>
         </div>
       </section>

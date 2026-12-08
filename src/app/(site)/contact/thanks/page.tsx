@@ -65,7 +65,7 @@ export default function ContactThanksPage() {
       </section>
 
       <div className="eyebrow border-y hairline px-5 py-4 text-center text-[11px] leading-8 md:py-5 md:text-[13px]">
-        One Wedding Per Date&ensp;·&ensp;Guaranteed Delivery Date&ensp;·&ensp;Travel Included Within 50 Miles
+        One Wedding Per Date&ensp;·&ensp;Films in 6 to 10 Weeks&ensp;·&ensp;Travel Included Within 50 Miles
       </div>
 
       <section className="bg-ink px-6 py-18 text-center md:px-16 md:py-28">
