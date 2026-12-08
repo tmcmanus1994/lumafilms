@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useMemo, useState } from "react";
 import { track } from "@/lib/analytics";
 import { addonAvailable, addonDisplayName, packageKey } from "@/lib/notion-config";
-import { ADDON_IMAGES, PACKAGE_COPY } from "./copy";
+import { PACKAGE_COPY, addonImage } from "./copy";
 
 /**
  * The picker (handoff 1.7). Exactly one package, any number of add-ons.
@@ -16,7 +16,8 @@ import { ADDON_IMAGES, PACKAGE_COPY } from "./copy";
  * recomputes it from Notion and that number is the one that gets saved.
  */
 
-export type Row = { id: string; name: string; price: number };
+/** `included` is the row's "What is included" text from Notion. */
+export type Row = { id: string; name: string; price: number; included?: string };
 
 type Props = {
   token: string;
@@ -61,8 +62,11 @@ export default function BrochurePicker({ token, packages, addons, schedulerUrl, 
     return base + effectiveAddonIds.reduce((sum, id) => sum + (addons.find((a) => a.id === id)?.price ?? 0), 0);
   }, [addons, effectiveAddonIds, selectedPackage]);
 
-  // Only the photos for add-ons this package can actually take.
-  const addonPhotos = ADDON_IMAGES.filter((img) => visibleAddons.some((a) => img.match.test(a.name)));
+  // Add-ons with a photo are featured as cards; the rest are listed below.
+  const featuredAddons = visibleAddons.filter((a) => addonImage(a.name));
+  const listedAddons = visibleAddons.filter((a) => !addonImage(a.name));
+  const featuredCols =
+    featuredAddons.length >= 4 ? "md:grid-cols-4" : featuredAddons.length === 3 ? "md:grid-cols-3" : "md:grid-cols-2";
 
   function toggleAddon(id: string, checked: boolean) {
     // `checked` is read in the event handler and passed in. Reading
@@ -117,8 +121,11 @@ export default function BrochurePicker({ token, packages, addons, schedulerUrl, 
     <div>
       {/* Packages — pick one */}
       <fieldset>
-        <legend className="eyebrow mb-2 block">Choose Your Package</legend>
-        <p className="mb-8 text-[14px] text-taupe">Select one to continue.</p>
+        <legend className="eyebrow mb-3 block">Choose Your Package</legend>
+        <h2 className="display mb-2 text-[30px] leading-tight md:text-[44px]">
+          Packages Named After the Pets Who Run My House
+        </h2>
+        <p className="mb-10 text-[14px] text-taupe">Select one to continue.</p>
 
         <div className="grid gap-6 md:grid-cols-3 md:gap-5">
           {packages.map((p) => {
@@ -198,49 +205,86 @@ export default function BrochurePicker({ token, packages, addons, schedulerUrl, 
             Build on {selectedPackage.name}. Select one or more services below (optional).
           </p>
 
-          {addonPhotos.length > 0 && (
-            <div className={`mb-8 grid gap-4 ${addonPhotos.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}>
-              {addonPhotos.map((img) => (
-                <figure key={img.src} className="group overflow-hidden">
-                  <div className="relative aspect-[4/3] overflow-hidden">
-                    <Image
-                      src={img.src}
-                      alt={img.alt}
-                      fill
-                      sizes="(min-width: 768px) 360px, 50vw"
-                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-                    />
-                  </div>
-                  <figcaption className="eyebrow mt-2 text-[11px]">{img.caption}</figcaption>
-                </figure>
-              ))}
-            </div>
-          )}
-
-          <div className="flex flex-col">
-            {visibleAddons.map((a) => {
-              const checked = effectiveAddonIds.includes(a.id);
-              return (
-                <label
-                  key={a.id}
-                  className={`group flex cursor-pointer items-center justify-between gap-4 border-b hairline px-2 py-4 transition-colors duration-200 ${
-                    checked ? "bg-sand/50" : "hover:bg-sand/30"
-                  }`}
-                >
-                  <span className="flex items-center gap-3 transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0">
+          {/* Featured add-ons: the photo is the selection. */}
+          {featuredAddons.length > 0 && (
+            <div className={`grid grid-cols-2 gap-3 md:gap-5 ${featuredCols}`}>
+              {featuredAddons.map((a) => {
+                const img = addonImage(a.name)!;
+                const checked = effectiveAddonIds.includes(a.id);
+                return (
+                  <label
+                    key={a.id}
+                    className={`group relative flex cursor-pointer flex-col overflow-hidden border bg-bone has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ink ${lift} ${
+                      checked ? "border-ink" : "border-linen-dark hover:border-ink"
+                    }`}
+                  >
                     <input
                       type="checkbox"
                       checked={checked}
                       onChange={(e) => toggleAddon(a.id, e.target.checked)}
-                      className="size-4 accent-ink"
+                      className="sr-only"
                     />
-                    <span className="text-[15px] md:text-base">{addonDisplayName(a.name)}</span>
-                  </span>
-                  <span className="shrink-0 text-[15px] text-espresso">+{money(a.price)}</span>
-                </label>
-              );
-            })}
-          </div>
+                    <span className="relative block aspect-[4/3] overflow-hidden">
+                      <Image
+                        src={img.src}
+                        alt={img.alt}
+                        fill
+                        sizes="(min-width: 768px) 260px, 50vw"
+                        className="object-cover transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                      />
+                      {/* The checkbox, drawn over the photo. */}
+                      <span
+                        aria-hidden
+                        className={`absolute right-2.5 top-2.5 flex h-7 w-7 items-center justify-center rounded-full border text-[13px] transition-all duration-200 ${
+                          checked ? "scale-100 border-ink bg-ink text-bone" : "border-bone/90 bg-ink/25 text-transparent group-hover:bg-ink/45"
+                        }`}
+                      >
+                        ✓
+                      </span>
+                    </span>
+                    <span className="flex flex-1 flex-col p-3.5 md:p-4">
+                      <span className="display text-[17px] leading-tight md:text-[19px]">{addonDisplayName(a.name)}</span>
+                      {a.included && (
+                        <span className="mt-1.5 text-[12px] leading-snug text-espresso md:text-[13px]">{a.included}</span>
+                      )}
+                      <span className="mt-auto pt-3 text-[14px] text-ink">+{money(a.price)}</span>
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Everything else, listed. */}
+          {listedAddons.length > 0 && (
+            <div className={`flex flex-col ${featuredAddons.length > 0 ? "mt-8" : ""}`}>
+              {listedAddons.map((a) => {
+                const checked = effectiveAddonIds.includes(a.id);
+                return (
+                  <label
+                    key={a.id}
+                    className={`group flex cursor-pointer items-center justify-between gap-4 border-b hairline px-2 py-4 transition-colors duration-200 ${
+                      checked ? "bg-sand/50" : "hover:bg-sand/30"
+                    }`}
+                  >
+                    <span className="flex items-start gap-3 transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0">
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={(e) => toggleAddon(a.id, e.target.checked)}
+                        className="mt-1 size-4 shrink-0 accent-ink"
+                      />
+                      <span>
+                        <span className="block text-[15px] md:text-base">{addonDisplayName(a.name)}</span>
+                        {a.included && <span className="mt-0.5 block text-[13px] leading-snug text-taupe">{a.included}</span>}
+                      </span>
+                    </span>
+                    <span className="shrink-0 text-[15px] text-espresso">+{money(a.price)}</span>
+                  </label>
+                );
+              })}
+            </div>
+          )}
         </fieldset>
       )}
 

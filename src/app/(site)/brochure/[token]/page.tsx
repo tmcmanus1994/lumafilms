@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import PageMeta from "@/components/PageMeta";
 import VimeoFacade from "@/components/VimeoFacade";
@@ -9,7 +8,8 @@ import { verifyBrochureToken } from "@/lib/brochure-token";
 import { formatProjectDate } from "@/lib/mail";
 import { site } from "@/lib/site";
 import BrochurePicker, { type Row } from "./BrochurePicker";
-import { CONFIRMATION, REEL_LINE, REFERENCE_FILMS, TRAVEL_DISCLAIMER } from "./copy";
+import { CONFIRMATION, REFERENCE_FILMS, TRAVEL_DISCLAIMER } from "./copy";
+import IncludedIcons from "./IncludedIcons";
 
 /*
  * Her personal brochure (handoff 1.7).
@@ -28,9 +28,6 @@ export const metadata: Metadata = {
 
 type Props = { params: Promise<{ token: string }> };
 
-const lift =
-  "transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-1 " +
-  "hover:shadow-[0_18px_40px_-18px_rgba(28,25,23,0.35)] motion-reduce:transition-none motion-reduce:hover:translate-y-0";
 
 export default async function BrochurePage({ params }: Props) {
   const { token } = await params;
@@ -41,7 +38,7 @@ export default async function BrochurePage({ params }: Props) {
   if (!project) notFound();
 
   const rows = await listPackages();
-  const toRow = (r: (typeof rows)[number]): Row => ({ id: r.id, name: r.name, price: r.price });
+  const toRow = (r: (typeof rows)[number]): Row => ({ id: r.id, name: r.name, price: r.price, included: r.included });
 
   const packages = rows
     .filter((r) => r.type === option.packageType)
@@ -63,62 +60,58 @@ export default async function BrochurePage({ params }: Props) {
   const chosenPackage = chosen.find((c) => c.type === option.packageType);
   const chosenAddons = chosen.filter((c) => c.type === option.addonType);
 
+  const dateLine = project.eventDate ? formatProjectDate(project.eventDate) : "";
+  // The form saves "Still deciding" when no venue was given — not worth a headline.
+  const venue = /still deciding/i.test(project.location) ? "" : project.location.trim();
+
+  const landscapeFilms = REFERENCE_FILMS.filter((f) => !f.vertical);
+  const verticalFilms = REFERENCE_FILMS.filter((f) => f.vertical);
+
   return (
     <>
       <PageMeta page_type="brochure" />
 
-      {/* Hero */}
-      <section className="relative flex min-h-[62vh] items-end overflow-hidden bg-ink md:min-h-[70vh]">
-        <Image
-          src="/images/brochure/hero.jpg"
-          alt=""
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover object-[center_30%] opacity-80"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/40 to-transparent" />
-        <div className="relative w-full px-5 pb-12 md:px-16 md:pb-16">
-          <div className="mx-auto max-w-[1040px]">
-            <p className="eyebrow mb-4 !text-sand">Wedding Film Packages</p>
-            <h1 className="display mb-4 max-w-[760px] text-[38px] leading-[1.05] text-bone md:text-[64px]">
-              Packages Named After the Pets Who Run My House
-            </h1>
-            <p className="romantic text-[20px] text-sand md:text-[26px]">
-              {project.names}
-              {project.eventDate ? ` · ${formatProjectDate(project.eventDate)}` : ""}
-            </p>
-          </div>
-        </div>
-      </section>
-
       <div className="px-5 md:px-16">
         <div className="mx-auto max-w-[1040px]">
-          {/* Intro + the reel line */}
-          <section className="py-12 md:py-16">
-            <p className="max-w-[680px] text-[16px] leading-relaxed text-espresso md:text-[18px]">
-              Every package includes 4K filming, licensed music, and lifetime access in your private
-              Luma gallery.
+          {/* Header — her names, date and venue, big */}
+          <header className="pb-12 pt-14 text-center md:pb-16 md:pt-24">
+            <p className="eyebrow mb-5">Your Wedding Film Packages</p>
+            <h1 className="display text-[48px] leading-[1.02] md:text-[92px]">{project.names}</h1>
+            {(dateLine || venue) && (
+              <p className="romantic mt-5 text-[20px] text-espresso md:text-[28px]">
+                {[dateLine, venue].filter(Boolean).join(" · ")}
+              </p>
+            )}
+          </header>
+
+          {/* Included in every package */}
+          <section className="border-t hairline py-12 md:py-14">
+            <p className="eyebrow mb-2 text-center">Every Package Includes</p>
+            <p className="mb-9 text-center text-[14px] text-taupe md:mb-11">
+              All filmed in 4K, with licensed music and the real sound of your day.
             </p>
-            <div className="mt-6 inline-flex items-center gap-3 border border-linen-dark bg-sand/40 px-5 py-3 transition-colors duration-300 hover:border-ink">
-              <span aria-hidden className="text-[18px]">✦</span>
-              <p className="text-[14px] leading-snug text-ink md:text-[15px]">{REEL_LINE}</p>
-            </div>
+            <IncludedIcons />
           </section>
 
           {/* Reference films */}
           <section className="border-t hairline py-12 md:py-16">
             <p className="eyebrow mb-3">Watch Before You Pick</p>
             <h2 className="display mb-8 text-[30px] md:text-[40px]">See what you&rsquo;re choosing</h2>
-            <div className="grid gap-8 md:grid-cols-2">
-              {REFERENCE_FILMS.map((f) => (
-                <figure key={f.vimeo} className={`group ${lift}`}>
-                  <VimeoFacade vimeoUrl={f.vimeo} title={f.label} className="aspect-video w-full" />
-                  <figcaption className="mt-4">
-                    <span className="display block text-[22px]">{f.label}</span>
-                    <span className="mt-1 block text-[14px] leading-relaxed text-espresso">{f.caption}</span>
-                  </figcaption>
-                </figure>
+            {/* Widescreen films stacked on the left, the vertical teaser beside
+                them at roughly the same height. With no vertical film, a plain
+                grid. No hover shadow on films (Travelle, 2026-12-08). */}
+            <div
+              className={`grid gap-8 md:items-start ${
+                verticalFilms.length ? "md:grid-cols-[1fr_0.73fr]" : "md:grid-cols-3"
+              }`}
+            >
+              <div className={verticalFilms.length ? "flex flex-col gap-8" : "contents"}>
+                {landscapeFilms.map((f) => (
+                  <Film key={f.vimeo} {...f} />
+                ))}
+              </div>
+              {verticalFilms.map((f) => (
+                <Film key={f.vimeo} {...f} />
               ))}
             </div>
           </section>
@@ -162,25 +155,11 @@ export default async function BrochurePage({ params }: Props) {
       </div>
 
       {/* Closing */}
-      <section className="group relative mt-4 overflow-hidden bg-ink">
-        <div className="relative h-[46vh] min-h-[300px] md:h-[60vh]">
-          <Image
-            src="/images/brochure/closing.jpg"
-            alt="A couple walking back up the aisle under flowering trees"
-            fill
-            sizes="100vw"
-            className="object-cover opacity-85 transition-transform duration-[1500ms] ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-ink/85 to-transparent" />
-          <div className="absolute inset-x-0 bottom-0 px-5 pb-10 md:px-16 md:pb-14">
-            <div className="mx-auto max-w-[1040px]">
-              <p className="romantic max-w-[620px] text-[22px] leading-snug text-bone md:text-[30px]">
-                Reserve your date with a retainer — split the rest into payments, fully paid before
-                your wedding.
-              </p>
-            </div>
-          </div>
-        </div>
+      <section className="border-t hairline px-5 py-12 text-center md:px-16 md:py-16">
+        <p className="romantic mx-auto max-w-[620px] text-[22px] leading-snug md:text-[28px]">
+          Reserve your date with a retainer — split the rest into payments, fully paid before your
+          wedding.
+        </p>
       </section>
 
       {/* Fine print */}
@@ -193,5 +172,23 @@ export default async function BrochurePage({ params }: Props) {
         </div>
       </section>
     </>
+  );
+}
+
+/** One reference film. Vertical films get a 9:16 frame, narrower on phones so
+ *  the reel doesn't fill a whole screen. */
+function Film({ label, caption, vimeo, vertical }: (typeof REFERENCE_FILMS)[number]) {
+  return (
+    <figure className={vertical ? "mx-auto w-full max-w-[300px] md:max-w-none" : ""}>
+      <VimeoFacade
+        vimeoUrl={vimeo}
+        title={label}
+        className={`w-full ${vertical ? "aspect-[9/16]" : "aspect-video"}`}
+      />
+      <figcaption className="mt-4">
+        <span className="display block text-[22px]">{label}</span>
+        <span className="mt-1 block text-[14px] leading-relaxed text-espresso">{caption}</span>
+      </figcaption>
+    </figure>
   );
 }
