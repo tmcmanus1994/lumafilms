@@ -22,7 +22,10 @@ export default function MobileCtaBar() {
     return () => io.disconnect();
   }, [pathname]);
 
-  if (pathname.startsWith("/contact")) return null;
+  // Hidden on /contact (the form IS the CTA) and on /brochure — a couple there
+  // has already inquired, and the brochure has its own sticky "Confirm" bar
+  // that this one would stack on top of.
+  if (pathname.startsWith("/contact") || pathname.startsWith("/brochure")) return null;
 
   return (
     <div

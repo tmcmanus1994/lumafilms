@@ -141,34 +141,48 @@ export const ALL_LEAD_SOURCE_OPTIONS = [
   "Wedding Spot",
 ] as const;
 
-/**
- * Add-ons a package already includes, so the brochure doesn't offer them twice
- * (handoff Appendix B). Matched case-insensitively against the add-on's Notion
- * name; an add-on that matches nothing stays selectable on purpose, so a rename
- * in Notion can never silently hide something a couple could have bought.
- *
- * Full Ceremony is offered only with Rosie — Binx and Boujee both include it.
- */
-export const INCLUDED_ADDONS: Record<string, string[]> = {
-  rosie: [],
-  binx: ["full ceremony"],
-  boujee: [
-    "full ceremony",
-    "second shooter",
-    "additional shooter",
-    "every speech & moment",
-    "every speech and moment",
-    "engagement film session",
-    "engagement video session",
-    "raw footage",
-  ],
-};
+export type PackageKey = "rosie" | "binx" | "boujee";
 
-/** Which INCLUDED_ADDONS bucket a package name falls into. */
-export function packageKey(packageName: string): keyof typeof INCLUDED_ADDONS | null {
+/** Which package a Notion package name refers to. */
+export function packageKey(packageName: string): PackageKey | null {
   const n = packageName.toLowerCase();
   if (n.includes("rosie")) return "rosie";
   if (n.includes("binx")) return "binx";
   if (n.includes("boujee")) return "boujee";
   return null;
 }
+
+/**
+ * Which add-ons a couple can pick, given her package (Travelle, 2026-12-08).
+ * The brochure page and /api/brochure both call this, so a hand-crafted request
+ * can't buy something the page wouldn't offer.
+ *
+ * - Travel is never pickable. Its own Notion row calls it "a policy line, not a
+ *   product" — it goes on the invoice, and the page carries a disclaimer.
+ * - Full Ceremony: Rosie only. Binx and Boujee include it already.
+ * - Raw Footage: Rosie and Binx. Boujee includes it already.
+ * - Everything else is offered with every package, Engagement Film Session and
+ *   the USB keepsake included.
+ *
+ * Matched on keywords rather than exact names, so a small rename in Notion
+ * ("Full Ceremony (Rosie only)" → "Full Ceremony") doesn't change the rules.
+ */
+export function addonAvailable(packageName: string, addonName: string): boolean {
+  const a = addonName.toLowerCase();
+  const pkg = packageKey(packageName);
+  if (/travel|per mile/.test(a)) return false;
+  if (/ceremony/.test(a)) return pkg === "rosie";
+  if (/raw footage/.test(a)) return pkg === "rosie" || pkg === "binx";
+  return true;
+}
+
+/** True for add-ons that are never shown to a couple, whatever the package. */
+export const isPolicyLine = (addonName: string) => /travel|per mile/i.test(addonName);
+
+/**
+ * The name a couple sees. Notion keeps a note like "(Rosie only)" in the name
+ * for Travelle's own reference; on the brochure it's redundant, because the
+ * add-on is only ever offered alongside Rosie.
+ */
+export const addonDisplayName = (name: string) =>
+  name.replace(/\s*\((?:rosie[^)]*|[^)]*only)\)\s*$/i, "").trim();

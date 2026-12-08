@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getProject, listPackages, logActivity, saveProjectPick } from "@/lib/notion";
-import { option } from "@/lib/notion-config";
+import { addonAvailable, addonDisplayName, option } from "@/lib/notion-config";
 import { verifyBrochureToken } from "@/lib/brochure-token";
 import { notifyEmail, pickNotice, sendMail } from "@/lib/mail";
 
@@ -53,7 +53,9 @@ export async function POST(req: Request) {
   const addons = [];
   for (const id of addonIds) {
     const row = byId.get(id.replace(/-/g, ""));
-    if (!row || row.type !== option.addonType) {
+    // Same rule the page uses to decide what to show — travel is never
+    // pickable, and some add-ons only go with some packages.
+    if (!row || row.type !== option.addonType || !addonAvailable(pkg.name, row.name)) {
       return NextResponse.json({ error: "One of those add-ons is not available" }, { status: 400 });
     }
     addons.push(row);
@@ -67,7 +69,7 @@ export async function POST(req: Request) {
     total,
   });
 
-  const addonNames = addons.map((a) => a.name);
+  const addonNames = addons.map((a) => addonDisplayName(a.name));
   await logActivity(
     `Package picked: ${pkg.name}${addonNames.length ? ` + ${addonNames.join(", ")}` : ""}, total $${total.toLocaleString()}`,
     projectId

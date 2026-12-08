@@ -1,63 +1,76 @@
 "use client";
 
+import Image from "next/image";
 import { useMemo, useState } from "react";
 import { track } from "@/lib/analytics";
+import { addonAvailable, addonDisplayName, packageKey } from "@/lib/notion-config";
+import { ADDON_IMAGES, PACKAGE_COPY } from "./copy";
 
 /**
  * The picker (handoff 1.7). Exactly one package, any number of add-ons.
  *
- * The running total here is for the couple's benefit only — /api/brochure
+ * Add-ons stay hidden until a package is chosen, then show only what that
+ * package can take (addonAvailable — the same rule /api/brochure enforces).
+ *
+ * The running total is for the couple's benefit only — /api/brochure
  * recomputes it from Notion and that number is the one that gets saved.
  */
 
-export type Row = { id: string; name: string; price: number; included: string };
+export type Row = { id: string; name: string; price: number };
 
 type Props = {
   token: string;
   packages: Row[];
   addons: Row[];
-  /** Lowercased add-on names each package already includes. */
-  includedByPackageId: Record<string, string[]>;
   schedulerUrl: string;
   confirmation: string;
 };
 
 const money = (n: number) => `$${n.toLocaleString()}`;
 
-export default function BrochurePicker({
-  token,
-  packages,
-  addons,
-  includedByPackageId,
-  schedulerUrl,
-  confirmation,
-}: Props) {
+// Hover motion: transform/opacity/shadow only, and none of it for people who
+// ask the OS for reduced motion.
+const lift =
+  "transition-[transform,box-shadow,border-color,background-color] duration-300 ease-out " +
+  "hover:-translate-y-1 hover:shadow-[0_18px_40px_-18px_rgba(28,25,23,0.35)] " +
+  "motion-reduce:transition-none motion-reduce:hover:translate-y-0";
+
+export default function BrochurePicker({ token, packages, addons, schedulerUrl, confirmation }: Props) {
   const [packageId, setPackageId] = useState<string>("");
   const [addonIds, setAddonIds] = useState<string[]>([]);
   const [status, setStatus] = useState<"idle" | "saving" | "done" | "error">("idle");
   const [error, setError] = useState("");
   const [saved, setSaved] = useState<{ packageName: string; addonNames: string[]; total: number } | null>(null);
 
-  // Hide add-ons the chosen package already includes. An add-on whose name
-  // matches nothing in the map stays visible on purpose — a rename in Notion
-  // must never silently hide something a couple could have bought.
-  const visibleAddons = useMemo(() => {
-    const included = includedByPackageId[packageId] ?? [];
-    return addons.filter((a) => !included.includes(a.name.toLowerCase().trim()));
-  }, [addons, includedByPackageId, packageId]);
+  const selectedPackage = packages.find((p) => p.id === packageId);
 
-  // Dropping a package that includes an add-on already ticked would otherwise
-  // leave it selected but invisible.
+  const visibleAddons = useMemo(
+    () => (selectedPackage ? addons.filter((a) => addonAvailable(selectedPackage.name, a.name)) : []),
+    [addons, selectedPackage]
+  );
+
+  // Switching to a package that doesn't offer an add-on already ticked would
+  // otherwise leave it selected but invisible — and still in the total.
   const effectiveAddonIds = useMemo(
     () => addonIds.filter((id) => visibleAddons.some((a) => a.id === id)),
     [addonIds, visibleAddons]
   );
 
   const total = useMemo(() => {
-    const pkg = packages.find((p) => p.id === packageId);
-    const base = pkg?.price ?? 0;
+    const base = selectedPackage?.price ?? 0;
     return base + effectiveAddonIds.reduce((sum, id) => sum + (addons.find((a) => a.id === id)?.price ?? 0), 0);
-  }, [addons, effectiveAddonIds, packageId, packages]);
+  }, [addons, effectiveAddonIds, selectedPackage]);
+
+  // Only the photos for add-ons this package can actually take.
+  const addonPhotos = ADDON_IMAGES.filter((img) => visibleAddons.some((a) => img.match.test(a.name)));
+
+  function toggleAddon(id: string, checked: boolean) {
+    // `checked` is read in the event handler and passed in. Reading
+    // e.currentTarget inside the setState updater is what crashed the page:
+    // React runs the updater after the handler returns, when currentTarget is
+    // already null.
+    setAddonIds((prev) => (checked ? [...prev, id] : prev.filter((x) => x !== id)));
+  }
 
   async function submit() {
     if (!packageId) return;
@@ -79,24 +92,23 @@ export default function BrochurePicker({
       });
       setSaved({ packageName: data.packageName, addonNames: data.addonNames ?? [], total: data.total });
       setStatus("done");
+      window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err) {
       setStatus("error");
-      setError((err as Error).message);
+      setError((err as Error).message.replace(/[.!?]?$/, "."));
     }
   }
 
   if (status === "done" && saved) {
     return (
-      <div className="border-t hairline pt-8">
+      <div className="reveal-in border-t hairline pt-10 text-center">
         <p className="eyebrow mb-3">Your Selection</p>
-        <h2 className="display mb-4 text-[30px] md:text-[40px]">{saved.packageName}</h2>
+        <h2 className="display mb-3 text-[34px] md:text-[46px]">{saved.packageName}</h2>
         {saved.addonNames.length > 0 && (
-          <p className="mb-2 text-[15px] leading-relaxed text-espresso">
-            Plus {saved.addonNames.join(", ")}
-          </p>
+          <p className="mb-2 text-[15px] leading-relaxed text-espresso">Plus {saved.addonNames.join(", ")}</p>
         )}
-        <p className="display mb-6 text-[24px]">{money(saved.total)}</p>
-        <p className="romantic text-[19px] leading-normal md:text-[22px]">{confirmation}</p>
+        <p className="display mb-8 text-[28px]">{money(saved.total)}</p>
+        <p className="romantic mx-auto max-w-[520px] text-[20px] leading-normal md:text-[23px]">{confirmation}</p>
       </div>
     );
   }
@@ -104,23 +116,27 @@ export default function BrochurePicker({
   return (
     <div>
       {/* Packages — pick one */}
-      <fieldset className="border-t hairline pt-8">
-        <legend className="sr-only">Select a package</legend>
-        <p className="eyebrow mb-6">Select a package below (required, pick one)</p>
-        <div className="flex flex-col gap-4">
+      <fieldset>
+        <legend className="eyebrow mb-2 block">Choose Your Package</legend>
+        <p className="mb-8 text-[14px] text-taupe">Select one to continue.</p>
+
+        <div className="grid gap-6 md:grid-cols-3 md:gap-5">
           {packages.map((p) => {
+            const key = packageKey(p.name);
+            const copy = key ? PACKAGE_COPY[key] : null;
             const checked = packageId === p.id;
             return (
               <label
                 key={p.id}
-                className={`block cursor-pointer border p-5 transition-colors md:p-6 ${
-                  checked ? "border-ink bg-sand/40" : "border-taupe hover:border-ink"
+                className={`group relative flex cursor-pointer flex-col border bg-bone px-6 pb-7 pt-9 ${lift} ${
+                  checked ? "border-ink shadow-[0_18px_40px_-18px_rgba(28,25,23,0.35)]" : "border-linen-dark hover:border-ink"
                 }`}
               >
-                <span className="flex items-baseline justify-between gap-4">
-                  <span className="display text-[22px] md:text-[26px]">{p.name}</span>
-                  <span className="display shrink-0 text-[20px]">{money(p.price)}</span>
-                </span>
+                {copy?.featured && (
+                  <span className="eyebrow absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap bg-ink px-4 py-1.5 text-[11px] !text-bone">
+                    Most Booked
+                  </span>
+                )}
                 <input
                   type="radio"
                   name="package"
@@ -129,63 +145,116 @@ export default function BrochurePicker({
                   onChange={() => setPackageId(p.id)}
                   className="sr-only"
                 />
-                {p.included && (
-                  <span className="mt-3 block whitespace-pre-line text-[15px] leading-relaxed text-espresso">
-                    {p.included}
+
+                {copy && (
+                  <span className="mx-auto block h-[96px] w-[96px] overflow-hidden rounded-full">
+                    <Image
+                      src={copy.image}
+                      alt={`${p.name} the pet`}
+                      width={96}
+                      height={96}
+                      className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-110 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                    />
                   </span>
                 )}
+
+                <span className="mt-5 text-center">
+                  <span className="display block text-[30px]">{p.name}</span>
+                  {copy && <span className="eyebrow mt-1 block text-[11px]">{copy.tagline}</span>}
+                  <span className="display mt-3 block text-[32px]">{money(p.price)}</span>
+                </span>
+
+                {copy && (
+                  <span className="mt-5 block border-t hairline pt-5 text-left">
+                    {copy.lead && <span className="mb-2 block text-[13px] italic text-taupe">{copy.lead}</span>}
+                    {copy.features.map((f) => (
+                      <span key={f} className="mb-2 flex gap-2 text-[14px] leading-snug text-espresso">
+                        <span aria-hidden className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-taupe" />
+                        {f}
+                      </span>
+                    ))}
+                  </span>
+                )}
+
+                {/* mt-auto pins the button to the card bottom so all three line
+                    up, whatever the length of each feature list. */}
+                <span className="mt-auto block pt-6">
+                  <span className={`btn block text-center text-[13px] ${checked ? "btn-fill" : ""}`}>
+                    {checked ? "Selected ✓" : `Choose ${p.name}`}
+                  </span>
+                </span>
               </label>
             );
           })}
         </div>
       </fieldset>
 
-      {/* Add-ons — optional, multi-select */}
-      <fieldset className="mt-12 border-t hairline pt-8">
-        <legend className="sr-only">Make it yours</legend>
-        <p className="eyebrow mb-3">Make It Yours</p>
-        <p className="mb-6 text-[15px] leading-relaxed text-espresso">
-          Build on any package. Select one or more services below (optional)
-        </p>
-        <div className="flex flex-col">
-          {visibleAddons.map((a) => {
-            const checked = effectiveAddonIds.includes(a.id);
-            return (
-              <label
-                key={a.id}
-                className="flex cursor-pointer items-center justify-between gap-4 border-b hairline py-4"
-              >
-                <span className="flex items-center gap-3">
-                  <input
-                    type="checkbox"
-                    checked={checked}
-                    onChange={(e) =>
-                      setAddonIds((prev) =>
-                        e.currentTarget.checked ? [...prev, a.id] : prev.filter((id) => id !== a.id)
-                      )
-                    }
-                    className="size-4 accent-ink"
-                  />
-                  <span className="text-[15px] md:text-base">{a.name}</span>
-                </span>
-                <span className="shrink-0 text-[15px] text-espresso">{money(a.price)}</span>
-              </label>
-            );
-          })}
-        </div>
-      </fieldset>
+      {/* Add-ons — hidden until a package is chosen */}
+      {selectedPackage && (
+        <fieldset key={selectedPackage.id} className="reveal-in mt-16 border-t hairline pt-10">
+          <legend className="sr-only">Make it yours</legend>
+          <p className="eyebrow mb-3">Make It Yours</p>
+          <p className="mb-8 text-[15px] leading-relaxed text-espresso">
+            Build on {selectedPackage.name}. Select one or more services below (optional).
+          </p>
+
+          {addonPhotos.length > 0 && (
+            <div className={`mb-8 grid gap-4 ${addonPhotos.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}>
+              {addonPhotos.map((img) => (
+                <figure key={img.src} className="group overflow-hidden">
+                  <div className="relative aspect-[4/3] overflow-hidden">
+                    <Image
+                      src={img.src}
+                      alt={img.alt}
+                      fill
+                      sizes="(min-width: 768px) 360px, 50vw"
+                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                    />
+                  </div>
+                  <figcaption className="eyebrow mt-2 text-[11px]">{img.caption}</figcaption>
+                </figure>
+              ))}
+            </div>
+          )}
+
+          <div className="flex flex-col">
+            {visibleAddons.map((a) => {
+              const checked = effectiveAddonIds.includes(a.id);
+              return (
+                <label
+                  key={a.id}
+                  className={`group flex cursor-pointer items-center justify-between gap-4 border-b hairline px-2 py-4 transition-colors duration-200 ${
+                    checked ? "bg-sand/50" : "hover:bg-sand/30"
+                  }`}
+                >
+                  <span className="flex items-center gap-3 transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0">
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={(e) => toggleAddon(a.id, e.target.checked)}
+                      className="size-4 accent-ink"
+                    />
+                    <span className="text-[15px] md:text-base">{addonDisplayName(a.name)}</span>
+                  </span>
+                  <span className="shrink-0 text-[15px] text-espresso">+{money(a.price)}</span>
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
+      )}
 
       {/* Total + submit */}
-      <div className="sticky bottom-0 mt-10 border-t hairline bg-bone/95 py-5 backdrop-blur">
+      <div className="sticky bottom-0 z-10 mt-12 border-t hairline bg-bone/95 py-5 backdrop-blur">
         <div className="mb-4 flex items-baseline justify-between">
           <span className="eyebrow">Your total</span>
-          <span className="display text-[26px]">{money(total)}</span>
+          <span className="display text-[28px] tabular-nums transition-all duration-300">{money(total)}</span>
         </div>
         <button
           type="button"
           onClick={submit}
           disabled={!packageId || status === "saving"}
-          className="btn btn-fill w-full disabled:opacity-50"
+          className="btn btn-fill w-full transition-transform duration-200 enabled:hover:-translate-y-0.5 disabled:opacity-50 motion-reduce:transition-none motion-reduce:enabled:hover:translate-y-0"
         >
           {status === "saving" ? "Saving…" : packageId ? "Confirm My Package" : "Select a package to continue"}
         </button>
@@ -196,7 +265,12 @@ export default function BrochurePicker({
         )}
         <p className="mt-4 text-center text-[13px] text-taupe">
           Rather talk it through first?{" "}
-          <a href={schedulerUrl} target="_blank" rel="noopener" className="underline underline-offset-2">
+          <a
+            href={schedulerUrl}
+            target="_blank"
+            rel="noopener"
+            className="underline underline-offset-2 transition-colors hover:text-ink"
+          >
             Grab a time with me
           </a>
         </p>
