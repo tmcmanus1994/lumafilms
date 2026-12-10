@@ -62,7 +62,6 @@ const packages: Pkg[] = [
       "10 hours of coverage",
       "Second shooter — nothing gets missed",
       "Every speech and moment — toasts, first dance, shoe game, all of it",
-      "Engagement film session before the big day",
       "All raw footage — every second we filmed",
     ],
   },
