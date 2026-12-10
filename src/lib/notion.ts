@@ -382,6 +382,55 @@ export async function logActivity(action: string, projectId?: string): Promise<v
   }
 }
 
+// --- questionnaires ----------------------------------------------------------
+
+export type QuestionnaireRow = {
+  id: string;
+  key: string;
+  brand: string;
+  status: string;
+  projectId: string | null;
+  /** The answers last saved from the site, for pre-filling the form. */
+  answersJson: string;
+};
+
+/** One questionnaire row, read by its page ID. Null when it doesn't exist. */
+export async function getQuestionnaireRow(rowId: string): Promise<QuestionnaireRow | null> {
+  let page: NotionPage;
+  try {
+    page = await notion<NotionPage>(`/pages/${dashed(rowId)}`);
+  } catch {
+    return null;
+  }
+  const p = page.properties;
+  // A page ID from any other database must never open a questionnaire.
+  if (!p[prop.questionnaire.key] || !p[prop.questionnaire.answersJson]) return null;
+  return {
+    id: page.id,
+    key: readRich(p[prop.questionnaire.key]).trim(),
+    brand: readSelect(p[prop.questionnaire.brand]),
+    status: readSelect(p[prop.questionnaire.status]),
+    projectId: readRelationIds(p[prop.questionnaire.project])[0] ?? null,
+    answersJson: readRich(p[prop.questionnaire.answersJson]),
+  };
+}
+
+export async function updateQuestionnaireRow(
+  rowId: string,
+  properties: Record<string, unknown>
+): Promise<void> {
+  await notion(`/pages/${dashed(rowId)}`, { method: "PATCH", body: { properties } });
+}
+
+/** Rich text longer than Notion's 2,000-character item limit, split into items. */
+export const richLong = (v: string) => {
+  const chunks: { text: { content: string } }[] = [];
+  for (let i = 0; i < v.length && chunks.length < 100; i += 2000) {
+    chunks.push({ text: { content: v.slice(i, i + 2000) } });
+  }
+  return { rich_text: chunks };
+};
+
 // --- email templates --------------------------------------------------------
 
 export type EmailTemplate = { subject: string; blocks: TemplateBlock[]; active: boolean };

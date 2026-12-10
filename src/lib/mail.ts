@@ -9,6 +9,7 @@
 import nodemailer, { type Transporter } from "nodemailer";
 import { getEmailTemplate, type TemplateBlock } from "./notion";
 import { site } from "./site";
+import { coverageText, formatTime, type Answers, type Ctx } from "./questionnaire-schema";
 
 let transporter: Transporter | null = null;
 
@@ -239,6 +240,42 @@ export function pickNotice(input: {
   ];
   const verb = input.previous ? "Package CHANGED" : "Package picked";
   const subject = `${verb}: ${input.names} — ${input.packageName} ($${input.total.toLocaleString()})`;
+  const html = wrapHtml(
+    rows
+      .map(([k, v]) => `<p style="margin:0 0 10px"><strong>${escapeHtml(k)}:</strong> ${escapeHtml(v)}</p>`)
+      .join("\n")
+  );
+  return { subject, html, text: rows.map(([k, v]) => `${k}: ${v}`).join("\n") };
+}
+
+/**
+ * "Questionnaire in" notice to Travelle: the few answers he'd want at a glance.
+ * Everything else is in the Questionnaires row, and Claude writes the full
+ * wedding day brief from it.
+ */
+export function questionnaireNotice(input: {
+  names: string;
+  eventDate: string;
+  answers: Answers;
+  ctx: Ctx;
+  isUpdate: boolean;
+  notionUrl?: string;
+}): { subject: string; html: string; text: string } {
+  const a = (id: string) => {
+    const v = input.answers[id];
+    return Array.isArray(v) ? v.join(", ") : v ?? "";
+  };
+  const rows: [string, string][] = [
+    ["Names", input.names],
+    ["Wedding date", formatProjectDate(input.eventDate)],
+    ["Coverage", a("coverage") ? coverageText(a("coverage"), input.ctx.hours) : "-"],
+    ["Ceremony", a("ceremonyTime") ? formatTime(a("ceremonyTime")) : "-"],
+    ["Venue", a("venue") || "-"],
+    ["Day-of contact", [a("dayOfContact"), a("dayOfPhone")].filter(Boolean).join(", ") || "-"],
+    ["Notion project", input.notionUrl || "-"],
+  ];
+  const verb = input.isUpdate ? "Questionnaire updated" : "Questionnaire in";
+  const subject = `${verb}: ${input.names}, ${formatProjectDate(input.eventDate)}`;
   const html = wrapHtml(
     rows
       .map(([k, v]) => `<p style="margin:0 0 10px"><strong>${escapeHtml(k)}:</strong> ${escapeHtml(v)}</p>`)

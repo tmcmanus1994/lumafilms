@@ -15,7 +15,8 @@ export type LumaEvent =
   | "outbound_click" // params: link_url
   | "portal_view" // private gallery opened (excluded from SEO reporting)
   | "brochure_view" // a couple opened her personal brochure link
-  | "brochure_pick"; // package chosen. params: package, addon_count, total
+  | "brochure_pick" // package chosen. params: package, addon_count, total
+  | "questionnaire_submit"; // wedding day questionnaire saved. params: is_update
 
 export type PageContext = {
   page_type:
@@ -30,6 +31,7 @@ export type PageContext = {
     | "contact"
     | "contact_thanks"
     | "brochure"
+    | "questionnaire"
     | "portal";
   content_city?: string;
   content_venue?: string;

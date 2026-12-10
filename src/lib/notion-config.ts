@@ -36,6 +36,10 @@ export const db = {
     database: "42d8b73d981b81dc82d2f0a3abe78eb3",
     dataSource: "42d8b73d-981b-8175-8ee8-000b5f672c9f",
   },
+  questionnaires: {
+    database: "4328b73d981b81eb9c34e0d4b4deda94",
+    dataSource: "4328b73d-981b-8101-839c-000b1227ad1e",
+  },
 } as const;
 
 /** The brochure email template row (handoff 1.9). */
@@ -91,6 +95,18 @@ export const prop = {
     subject: "Subject",
     active: "Active",
   },
+  // The answer fields are named in src/lib/questionnaire-schema.ts, next to
+  // the question each one stores. These are the bookkeeping fields.
+  questionnaire: {
+    name: "Name",
+    project: "Project",
+    brand: "Brand",
+    status: "Status",
+    key: "Key",
+    submittedAt: "Submitted at",
+    briefDone: "Brief done",
+    answersJson: "Answers JSON",
+  },
 } as const;
 
 export const option = {
@@ -103,6 +119,7 @@ export const option = {
   packageType: "Package",
   addonType: "Add-on",
   sentBy: "Site function",
+  questionnaireSubmitted: "Submitted",
   leadSourceDefault: "Website form",
 } as const;
 
