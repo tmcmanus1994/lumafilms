@@ -210,23 +210,13 @@ export const SECTIONS: Section[] = [
         show: is("dj", "No"),
       },
       {
-        id: "coupleMics",
+        // Travelle mics the groom only, never the bride (2026-12-10).
+        id: "groomMic",
         kind: "choice",
-        prop: "Couple mics",
-        label: "Is each of you comfortable wearing a small lapel mic?",
+        prop: "Groom mic",
+        label: "Is the groom comfortable wearing a small lapel mic?",
         required: true,
-        options: [
-          { value: "Both of us", label: "Yes, both of us" },
-          { value: "One of us", label: "Only one of us" },
-          { value: "No", label: "No" },
-        ],
-      },
-      {
-        id: "coupleMicWho",
-        kind: "text",
-        prop: "Couple mic who",
-        label: "Which one of you?",
-        show: is("coupleMics", "One of us"),
+        options: yesNo,
       },
       {
         id: "officiantMic",
