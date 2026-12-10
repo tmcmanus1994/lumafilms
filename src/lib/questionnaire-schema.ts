@@ -250,7 +250,8 @@ export const SECTIONS: Section[] = [
         required: true,
         options: [
           { value: "Yes", label: "Yes, please film them" },
-          { value: "No", label: "No" },
+          // Spelled out so "No" can't be read as "don't film them" (Travelle, 2026-12-10).
+          { value: "No", label: "No, there won't be any speeches" },
         ],
       },
       {
