@@ -36,6 +36,11 @@ const expected = {
   packages: section("pkg"),
   activity: section("activity"),
   templates: section("template"),
+  questionnaires: [
+    ...section("questionnaire"),
+    // Answer fields, named next to each question in questionnaire-schema.ts.
+    ...[...readFileSync(new URL("../src/lib/questionnaire-schema.ts", import.meta.url), "utf8").matchAll(/prop: "([^"]+)"/g)].map((m) => m[1]),
+  ],
 };
 
 async function dataSource(id) {
