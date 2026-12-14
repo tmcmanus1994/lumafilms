@@ -1,0 +1,30 @@
+{
+  "couple": "Katie + Scott",
+  "lastName": "Gardner",
+  "weddingDate": "",
+  "venue": {
+    "name": "Grandeur House",
+    "slug": "grandeur-house",
+    "city": "little-rock"
+  },
+  "coverPhoto": "https://vumbnail.com/1255257598.jpg",
+  "coverPhotoAlt": "Katie and Scott at Grandeur House",
+  "public": true,
+  "passcode": null,
+  "story": "",
+  "highlight": {
+    "title": "Katie + Scott // Grandeur House",
+    "vimeo": "https://vimeo.com/1255257598",
+    "download": "https://www.dropbox.com/scl/fi/cfpnroub11i89mbn7lgow/Katie-Scott-Highlight.mov?rlkey=ow1284k3y21zxzi1y91qzcvj6&st=te4q7leu&dl=1"
+  },
+  "ceremony": {
+    "vimeo": "https://vimeo.com/1255257597",
+    "download": "https://www.dropbox.com/scl/fi/2u7y49d9mlhgdyh196cps/Katie-Scott-Ceremony.mp4?rlkey=e3mynqupy3i61x9hzc4gxsp50&st=u1f090c4&dl=1"
+  },
+  "instagramReel": {
+    "vimeo": "",
+    "download": ""
+  },
+  "rawFootageFolder": null,
+  "extras": []
+}
