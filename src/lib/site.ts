@@ -1,5 +1,7 @@
 export const site = {
   name: "Luma Films",
+  /** Other names couples use for the business — schema alternateName (brand searches). */
+  alternateNames: ["Luma Wedding Films", "Luma Films AR", "Luma Films Arkansas"],
   legalName: "Luma Films",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://lumaweddingfilms.co",
   email: "lumaweddingvideos@gmail.com",

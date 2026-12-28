@@ -98,6 +98,17 @@ export type City = {
   /** Curated films for this page, in order. Falls back to films whose venue is in this city. */
   filmSlugs?: string[];
   draft?: boolean;
+  /**
+   * Overrides for a city page that must NOT compete with the homepage. Little
+   * Rock is the home city: the homepage owns "wedding videographer(s) in Little
+   * Rock", so its city page takes a venue-guide angle instead (SEO, Dec 2026 —
+   * the two pages had identical titles and Google kept swapping them).
+   */
+  title?: string;
+  heading?: string;
+  description?: string;
+  /** One line under the intro that sends the head term to the homepage. */
+  homeLink?: { before: string; anchor: string; after?: string };
 };
 
 const contentDir = (kind: string) => path.join(process.cwd(), "content", kind);
@@ -213,6 +224,18 @@ export function resolveFilmSlugs(slugs: string[]): Wedding[] {
   return slugs
     .map((slug) => all.find((w) => w.slug === slug))
     .filter((w): w is Wedding => Boolean(w));
+}
+
+/** The site's home city — its "wedding videographer" phrase belongs to the homepage. */
+export const HOME_CITY_SLUG = "little-rock";
+
+/**
+ * Where a "{City} Wedding Videographer" link should point. For the home city
+ * that exact phrase goes to the homepage, so internal links back the page
+ * Google actually ranks for it instead of splitting the vote.
+ */
+export function cityLinkHref(slug: string): string {
+  return slug === HOME_CITY_SLUG ? "/" : `/wedding-videographer/${slug}`;
 }
 
 export function getCities(): City[] {

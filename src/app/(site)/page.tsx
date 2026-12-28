@@ -6,6 +6,8 @@ import CtaSection from "@/components/CtaSection";
 import HeroVideo from "@/components/HeroVideo";
 import RotatingQuotes from "@/components/RotatingQuotes";
 import PageMeta from "@/components/PageMeta";
+import JsonLd from "@/components/JsonLd";
+import { websiteSchema } from "@/lib/schema";
 import { getFeaturedFilms, getVenue, getCities } from "@/lib/content";
 import { homeVenueSlugs, site } from "@/lib/site";
 
@@ -78,6 +80,7 @@ export default function HomePage() {
   return (
     <>
       <PageMeta page_type="home" />
+      <JsonLd data={websiteSchema()} />
 
       {/* Hero */}
       <section className="relative flex min-h-[680px] items-center justify-center bg-ink md:min-h-[820px]">

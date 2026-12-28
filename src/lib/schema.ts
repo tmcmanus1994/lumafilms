@@ -13,6 +13,7 @@ export function localBusinessSchema() {
     "@type": "LocalBusiness",
     "@id": `${site.url}/#business`,
     name: site.name,
+    alternateName: site.alternateNames,
     description: site.description,
     url: site.url,
     email: site.email,
@@ -27,6 +28,23 @@ export function localBusinessSchema() {
     areaServed: site.serviceAreas.map((name) => ({ "@type": "City", name })),
     sameAs: [site.instagram],
     knowsAbout: ["Wedding videography", "Wedding films", "Cinematography"],
+  };
+}
+
+/**
+ * WebSite schema — what Google reads for the site name shown above a result.
+ * Keeps the brand consistent ("Luma Films") and ties the longer names people
+ * search for to it, so "luma" and "luma films" searches resolve to this site.
+ */
+export function websiteSchema() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": `${site.url}/#website`,
+    name: site.name,
+    alternateName: site.alternateNames,
+    url: `${site.url}/`,
+    publisher: { "@id": `${site.url}/#business` },
   };
 }
 
@@ -93,7 +111,7 @@ export function venueBreadcrumbs(v: Venue) {
 export function cityBreadcrumbs(c: City) {
   return breadcrumbSchema([
     { name: "Home", path: "/" },
-    { name: `${c.name} Wedding Videographer`, path: `/wedding-videographer/${c.slug}` },
+    { name: c.heading ?? `${c.name} Wedding Videographer`, path: `/wedding-videographer/${c.slug}` },
   ]);
 }
 

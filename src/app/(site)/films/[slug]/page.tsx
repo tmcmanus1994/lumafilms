@@ -14,6 +14,7 @@ import {
   getPublicFilms,
   getRelatedFilms,
   getVenue,
+  cityLinkHref,
 } from "@/lib/content";
 import { filmBreadcrumbs, videoObjectSchema } from "@/lib/schema";
 
@@ -114,7 +115,7 @@ export default async function FilmPage({ params }: Props) {
               <div className="border-t hairline pt-6 md:pt-8">
                 <p className="eyebrow mb-3 text-xs">The Area</p>
                 <Link
-                  href={`/wedding-videographer/${city.slug}`}
+                  href={cityLinkHref(city.slug)}
                   className="display text-2xl md:text-[28px]"
                 >
                   {city.name} Wedding Videographer →
