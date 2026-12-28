@@ -7,7 +7,7 @@ import FilmCard from "@/components/FilmCard";
 import CtaSection from "@/components/CtaSection";
 import JsonLd from "@/components/JsonLd";
 import PageMeta from "@/components/PageMeta";
-import { getCity, getVenue, getVenues, getWeddingsAtVenue, resolveFilmSlugs } from "@/lib/content";
+import { getCity, getVenue, getVenues, getWeddingsAtVenue, resolveFilmSlugs, cityLinkHref } from "@/lib/content";
 import { venueBreadcrumbs } from "@/lib/schema";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -118,7 +118,7 @@ export default async function VenuePage({ params }: Props) {
             <div className="border-t hairline py-5 md:py-8 md:pr-10">
               <p className="eyebrow mb-3 text-xs">Nearest City</p>
               <Link
-                href={`/wedding-videographer/${city.slug}`}
+                href={cityLinkHref(city.slug)}
                 className="display text-2xl md:text-[28px]"
               >
                 {city.name} Wedding Videographer →

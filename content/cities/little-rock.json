@@ -1,9 +1,17 @@
 {
   "name": "Little Rock",
+  "title": "Little Rock Wedding Venues I Have Filmed",
+  "heading": "Filming Weddings Across Little Rock",
+  "description": "The Little Rock venues and churches I’ve filmed — Capital Hotel, Loft 1023, Grandeur House and more. Real films, local FAQs, and no travel fee.",
   "intro": [
     "Little Rock is where I'm based, and it's where I've filmed more weddings than anywhere else — over ten years and 100+ weddings, a huge share of them right here. What I love about filming in this city is the range. In a single season I might shoot beneath the chandeliers of the Capital Hotel downtown, in the exposed-brick rooms of Loft 1023 a few blocks away, and out on the rolling forty acres of Grandeur House on the west side — three completely different films, all technically the same city.",
     "Little Rock wedding days also come with their own rhythm: a church ceremony at Cathedral of St. Andrew or St. Edward, then a reception across town at the hotel, the club, or the hall. I've run that two-location day more times than I can count, and knowing the drive times, the parking, and where the light will be when we arrive is half of what makes those films feel calm instead of rushed. Whether your day is downtown-and-urban or tucked into the quiet acreage at the edge of the city, I've almost certainly filmed somewhere like it — and probably at your exact venue."
   ],
+  "homeLink": {
+    "before": "Planning your own day? Meet your",
+    "anchor": "Little Rock wedding videographer",
+    "after": " — films, packages, and how to check your date."
+  },
   "faqs": [
     {
       "question": "Do you charge a travel fee in Little Rock?",

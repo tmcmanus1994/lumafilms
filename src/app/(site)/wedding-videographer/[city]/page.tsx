@@ -29,8 +29,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!c) return {};
   const names = c.alsoServes?.length ? `${c.name} + ${c.alsoServes.join(" + ")}` : c.name;
   return {
-    title: `${c.name} Wedding Videographer`,
-    description: `Cinematic wedding videographer serving ${names}, Arkansas. Story-driven wedding films, professional audio, packages from $${site.startingPrice.toLocaleString()}. Check your date with Luma Films.`,
+    title: c.title ?? `${c.name} Wedding Videographer`,
+    description: c.description ?? `Cinematic wedding videographer serving ${names}, Arkansas. Story-driven wedding films, professional audio, packages from $${site.startingPrice.toLocaleString()}. Check your date with Luma Films.`,
     alternates: { canonical: `/wedding-videographer/${city}` },
   };
 }
@@ -51,12 +51,21 @@ export default async function CityPage({ params }: Props) {
       <section className="px-5 pb-6 pt-14 md:px-16 md:pt-24">
         <p className="eyebrow mb-4">Luma Films · {c.region ?? "Central Arkansas"}</p>
         <h1 className="display max-w-[860px] text-4xl md:text-[64px]">
-          {c.name} Wedding Videographer
+          {c.heading ?? `${c.name} Wedding Videographer`}
         </h1>
         <div className="mt-6 flex max-w-[680px] flex-col gap-5 text-base leading-relaxed text-espresso md:text-[17px]">
           {c.intro.map((p, i) => (
             <p key={i}>{p}</p>
           ))}
+          {c.homeLink && (
+            <p>
+              {c.homeLink.before}{" "}
+              <Link href="/" className="underline underline-offset-4">
+                {c.homeLink.anchor}
+              </Link>
+              {c.homeLink.after ?? "."}
+            </p>
+          )}
         </div>
         <div className="mt-9 flex flex-col items-start gap-5 md:flex-row md:items-center md:gap-8">
           <CheckMyDate trackLabel="city_hero" city={c.slug} />
