@@ -19,7 +19,23 @@ function portalRedirects() {
     }));
 }
 
+// Code-protected galleries live in environment variables, never in this public
+// repo (see src/lib/private-gallery.ts). Each one is served at /couples/<name>.
+function privateGalleryRewrites() {
+  return Object.keys(process.env)
+    .map((k) => k.match(/^PRIVATE_GALLERY_([A-Z0-9_]+)_CODE$/)?.[1])
+    .filter((name): name is string => Boolean(name))
+    .map((name) => name.toLowerCase().replace(/_/g, "-"))
+    .map((slug) => ({
+      source: `/couples/${slug}`,
+      destination: `/couples/private/${slug}`,
+    }));
+}
+
 const nextConfig: NextConfig = {
+  async rewrites() {
+    return { beforeFiles: privateGalleryRewrites(), afterFiles: [], fallback: [] };
+  },
   async redirects() {
     return [
       // Legacy Framer page paths

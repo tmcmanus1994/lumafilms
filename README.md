@@ -33,6 +33,14 @@ npm run migrate   # node scripts/migrate-csv.mjs path/to/couple.csv
 3. Commit + push. The build generates the portal page, the film page (if
    `public: true`), the redirect from the legacy root slug, and the sitemap entry.
 
+### Add a code-protected couple
+
+For couples who asked for full privacy. This repo is public, so nothing about
+them goes in it. Add two environment variables in Vercel and redeploy:
+`PRIVATE_GALLERY_<NAME>` (the wedding JSON plus a random `key`) and
+`PRIVATE_GALLERY_<NAME>_CODE` (the code they type). The page appears at
+`/couples/<name>`. Details in `src/lib/private-gallery.ts`.
+
 ### Placeholders
 
 Copy marked `PLACEHOLDER` and empty `coverPhoto`/image slots render styled
