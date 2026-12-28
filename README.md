@@ -39,7 +39,9 @@ For couples who asked for full privacy. This repo is public, so nothing about
 them goes in it. Add two environment variables in Vercel and redeploy:
 `PRIVATE_GALLERY_<NAME>` (the wedding JSON plus a random `key`) and
 `PRIVATE_GALLERY_<NAME>_CODE` (the code they type). The page appears at
-`/couples/<name>`. Details in `src/lib/private-gallery.ts`.
+`/couples/<name>`. Optional: `PRIVATE_GALLERY_<NAME>_CARD` (a random word) shows
+their highlight still as the link preview, only at `/couples/<name>?s=<word>`.
+Details in `src/lib/private-gallery.ts`.
 
 ### Placeholders
 
