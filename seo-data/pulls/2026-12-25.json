@@ -1,5 +1,5 @@
 {
-  "pulledAt": "2026-12-28T05:57:25.701Z",
+  "pulledAt": "2026-12-28T21:48:45.854Z",
   "window": {
     "start": "2026-12-19",
     "end": "2026-12-25"
@@ -908,22 +908,22 @@
     {
       "page": "/",
       "performance": 100,
-      "lcp": "1.7 s",
+      "lcp": "1.3 s",
       "cls": "0",
-      "tbt": "12 ms",
+      "tbt": "51 ms",
       "samples": [
-        100,
+        99,
         100,
         100
       ],
-      "spread": 0
+      "spread": 1
     },
     {
       "page": "/wedding-videographer/conway",
       "performance": 100,
       "lcp": "0.9 s",
       "cls": "0",
-      "tbt": "15 ms",
+      "tbt": "51 ms",
       "samples": [
         100,
         100,
@@ -936,7 +936,7 @@
       "performance": 100,
       "lcp": "0.9 s",
       "cls": "0",
-      "tbt": "17 ms",
+      "tbt": "18 ms",
       "samples": [
         100,
         100,
