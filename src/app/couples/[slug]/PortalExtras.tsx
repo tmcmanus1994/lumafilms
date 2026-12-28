@@ -4,7 +4,13 @@ import Image from "next/image";
 import { useState } from "react";
 import { track } from "@/lib/analytics";
 
-export type PortalItem = { label: string; vimeo?: string; download?: string; poster?: string };
+export type PortalItem = {
+  label: string;
+  vimeo?: string;
+  download?: string;
+  poster?: string;
+  vertical?: boolean;
+};
 
 function vimeoId(url?: string) {
   return url?.match(/vimeo\.com\/(?:video\/)?(\d+)/)?.[1];
@@ -78,8 +84,8 @@ export default function PortalExtras({ items, couple }: { items: PortalItem[]; c
               </div>
             </div>
             {isOpen && id && (
-              <div className="mt-6 w-full bg-ink md:w-1/2">
-                <div className="aspect-video w-full">
+              <div className={`mt-6 w-full bg-ink ${item.vertical ? "max-w-[360px]" : "md:w-1/2"}`}>
+                <div className={`w-full ${item.vertical ? "aspect-[9/16]" : "aspect-video"}`}>
                   <iframe
                     src={`https://player.vimeo.com/video/${id}?autoplay=1&title=0&byline=0&portrait=0&dnt=1`}
                     title={`${item.label} — ${couple}`}

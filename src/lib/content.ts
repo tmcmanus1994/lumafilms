@@ -16,6 +16,10 @@ export type VideoAsset = {
   download?: string;
   /** Local still shown before the player loads (portal + film pages). */
   poster?: string;
+  /** Overrides the default portal label (e.g. "Vow Exchange" instead of "Full Ceremony"). */
+  label?: string;
+  /** 9:16 video (reels): the inline portal player uses a tall frame. */
+  vertical?: boolean;
 };
 
 export type WeddingExtra = VideoAsset & { label: string };

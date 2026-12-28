@@ -1,0 +1,34 @@
+{
+  "couple": "Kemmie + Brandon",
+  "lastName": "Garvin",
+  "weddingDate": "2026-12-12",
+  "venue": {
+    "name": "Embassy Suites Jonesboro",
+    "slug": "",
+    "city": ""
+  },
+  "coverPhoto": "/images/portal/garvin-ceremony.jpg",
+  "coverPhotoAlt": "Kemmie and Brandon exchanging vows",
+  "public": false,
+  "passcode": null,
+  "story": "",
+  "highlight": {
+    "vimeo": "",
+    "download": ""
+  },
+  "ceremony": {
+    "label": "Vow Exchange",
+    "vimeo": "https://vimeo.com/1258261745",
+    "download": "",
+    "poster": "/images/portal/garvin-ceremony.jpg"
+  },
+  "instagramReel": {
+    "label": "Reel",
+    "vimeo": "https://vimeo.com/1258258352",
+    "download": "",
+    "poster": "/images/portal/garvin-instagramReel.jpg",
+    "vertical": true
+  },
+  "rawFootageFolder": null,
+  "extras": []
+}

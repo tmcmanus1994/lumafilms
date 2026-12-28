@@ -56,6 +56,9 @@ export default async function PortalPage({ params }: Props) {
       : []),
   ];
 
+  const hasHighlight = Boolean(w.highlight.vimeo || w.highlight.download);
+  const hasExtraDownloads = extras.some((e) => e.download);
+
   return (
     <>
       <PageMeta page_type="portal" content_slug={w.slug} />
@@ -76,48 +79,54 @@ export default async function PortalPage({ params }: Props) {
         </div>
       </section>
 
-      {/* Highlight film */}
-      <section className="px-5 py-14 md:px-16 md:py-24">
-        <div className="mb-6 flex flex-col gap-4 md:mb-9 md:flex-row md:items-baseline md:justify-between">
-          <div>
-            <p className="eyebrow mb-3">The Film</p>
-            <h2 className="display text-[32px] md:text-[48px]">Your Highlight Film</h2>
+      {/* Highlight film (left out until it has been delivered) */}
+      {hasHighlight && (
+        <section className="px-5 py-14 md:px-16 md:py-24">
+          <div className="mb-6 flex flex-col gap-4 md:mb-9 md:flex-row md:items-baseline md:justify-between">
+            <div>
+              <p className="eyebrow mb-3">The Film</p>
+              <h2 className="display text-[32px] md:text-[48px]">Your Highlight Film</h2>
+            </div>
+            {w.highlight.download && (
+              <a href={w.highlight.download} className="btn hidden md:inline-block" download>
+                Download in 4K ↓
+              </a>
+            )}
           </div>
+          <VimeoFacade
+            vimeoUrl={w.highlight.vimeo}
+            title={w.highlight.title ?? `${w.couple} — Highlight Film`}
+            poster={filmImage(w)}
+            venue={w.venue.name}
+            className="mx-auto aspect-video w-full max-w-[min(100%,calc((100vh-400px)*1.7778))]"
+          />
           {w.highlight.download && (
-            <a href={w.highlight.download} className="btn hidden md:inline-block" download>
+            <a href={w.highlight.download} className="btn btn-fill mt-5 block md:hidden" download>
               Download in 4K ↓
             </a>
           )}
-        </div>
-        <VimeoFacade
-          vimeoUrl={w.highlight.vimeo}
-          title={w.highlight.title ?? `${w.couple} — Highlight Film`}
-          poster={filmImage(w)}
-          venue={w.venue.name}
-          className="mx-auto aspect-video w-full max-w-[min(100%,calc((100vh-400px)*1.7778))]"
-        />
-        {w.highlight.download && (
-          <a href={w.highlight.download} className="btn btn-fill mt-5 block md:hidden" download>
-            Download in 4K ↓
-          </a>
-        )}
-      </section>
+        </section>
+      )}
 
       {/* Everything else */}
       {extras.length > 0 && (
         <section className="bg-sand px-5 py-14 md:px-16 md:py-24">
           <p className="eyebrow mb-3">Every Moment</p>
-          <h2 className="display mb-8 text-[32px] md:mb-12 md:text-[48px]">The rest of your day</h2>
+          <h2 className="display mb-8 text-[32px] md:mb-12 md:text-[48px]">
+            {hasHighlight ? "The rest of your day" : "Your films"}
+          </h2>
           <PortalExtras items={extras} couple={w.couple} />
           {w.rawFootageFolder && (
             <a href={w.rawFootageFolder} target="_blank" rel="noopener" className="btn mt-8 inline-block">
               Your Raw Footage Folder →
             </a>
           )}
-          <p className="mt-7 text-[13px] text-taupe">
-            Download links are private and refresh automatically — save your files somewhere safe,
-            and email me anytime if you need them again.
-          </p>
+          {hasExtraDownloads && (
+            <p className="mt-7 text-[13px] text-taupe">
+              Download links are private and refresh automatically — save your files somewhere safe,
+              and email me anytime if you need them again.
+            </p>
+          )}
         </section>
       )}
 
