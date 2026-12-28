@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { cookies } from "next/headers";
 import VimeoFacade from "@/components/VimeoFacade";
@@ -57,6 +58,7 @@ export default async function PortalPage({ params }: Props) {
   ];
 
   const hasHighlight = Boolean(w.highlight.vimeo || w.highlight.download);
+  const highlightComingSoon = !hasHighlight && Boolean(w.highlight.comingSoon && w.highlight.poster);
   const hasExtraDownloads = extras.some((e) => e.download);
 
   return (
@@ -108,12 +110,36 @@ export default async function PortalPage({ params }: Props) {
         </section>
       )}
 
+      {/* Highlight film still in the edit: same frame, nothing to click */}
+      {highlightComingSoon && (
+        <section className="px-5 py-14 md:px-16 md:py-24">
+          <div className="mb-6 md:mb-9">
+            <p className="eyebrow mb-3">The Film</p>
+            <h2 className="display text-[32px] md:text-[48px]">Your Highlight Film</h2>
+          </div>
+          <div className="relative mx-auto aspect-video w-full max-w-[min(100%,calc((100vh-400px)*1.7778))] overflow-hidden bg-ink">
+            <Image
+              src={w.highlight.poster!}
+              alt={`${w.couple}, highlight film coming soon`}
+              fill
+              sizes="(min-width: 768px) 80vw, 100vw"
+              className="object-cover opacity-60"
+            />
+            <div className="absolute inset-x-0 bottom-0 flex justify-center bg-gradient-to-t from-ink/80 to-transparent pb-5 pt-16 md:pb-10 md:pt-24">
+              <p className="eyebrow border border-bone/70 px-5 py-2.5 text-[11px] !text-bone md:px-7 md:py-3 md:text-[13px]">
+                Coming Soon
+              </p>
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* Everything else */}
       {extras.length > 0 && (
         <section className="bg-sand px-5 py-14 md:px-16 md:py-24">
           <p className="eyebrow mb-3">Every Moment</p>
           <h2 className="display mb-8 text-[32px] md:mb-12 md:text-[48px]">
-            {hasHighlight ? "The rest of your day" : "Your films"}
+            {hasHighlight || highlightComingSoon ? "The rest of your day" : "Your films"}
           </h2>
           <PortalExtras items={extras} couple={w.couple} />
           {w.rawFootageFolder && (

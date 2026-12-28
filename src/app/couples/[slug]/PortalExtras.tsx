@@ -40,7 +40,11 @@ export default function PortalExtras({ items, couple }: { items: PortalItem[]; c
             >
               {/* Thumbnail collapses while the inline player is open */}
               {!isOpen && (
-                <div className="relative h-[190px] overflow-hidden bg-sand md:h-[158px]">
+                <div
+                  className={`relative overflow-hidden bg-sand ${
+                    item.vertical ? "aspect-[9/16] w-[190px] md:w-[158px]" : "h-[190px] md:h-[158px]"
+                  }`}
+                >
                   {item.poster || id ? (
                     <Image
                       src={item.poster ?? `https://vumbnail.com/${id}.jpg`}

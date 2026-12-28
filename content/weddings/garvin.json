@@ -7,14 +7,14 @@
     "slug": "",
     "city": ""
   },
-  "coverPhoto": "/images/portal/garvin-ceremony.jpg",
-  "coverPhotoAlt": "Kemmie and Brandon exchanging vows",
   "public": false,
   "passcode": null,
   "story": "",
   "highlight": {
     "vimeo": "",
-    "download": ""
+    "download": "",
+    "poster": "/images/portal/garvin-highlight.jpg",
+    "comingSoon": true
   },
   "ceremony": {
     "label": "Vow Exchange",

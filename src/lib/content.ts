@@ -49,7 +49,11 @@ export type Wedding = {
   /** Wedding slugs shown as "More films" on this film's page, in order. */
   related?: string[];
   filmSlug?: string;
-  highlight: VideoAsset & { title?: string };
+  highlight: VideoAsset & {
+    title?: string;
+    /** Portal only: show the poster as an inactive "Coming Soon" card until `vimeo` is set. */
+    comingSoon?: boolean;
+  };
   ceremony?: VideoAsset;
   instagramReel?: VideoAsset;
   rawFootageFolder?: string | null;
